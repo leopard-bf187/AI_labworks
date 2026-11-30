@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(AI_Lab4 LANGUAGES CXX)
+project(AI_Labworks LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -18,5 +18,6 @@ include("${CMAKE_SOURCE_DIR}/cmake/krystallic_version.cmake")
 include("${CMAKE_SOURCE_DIR}/cmake/engine_target_layout.cmake")
 include("${CMAKE_SOURCE_DIR}/cmake/engine_project_defines.cmake")
 
-# The engine itself is prebuilt; only the laboratory application is compiled.
-add_subdirectory("${CMAKE_SOURCE_DIR}/src_labs/src")
+# The engine itself is prebuilt; only the laboratory applications are compiled.
+add_subdirectory("${CMAKE_SOURCE_DIR}/src_labs/src_lab4")
+add_subdirectory("${CMAKE_SOURCE_DIR}/src_labs/src_lab5")
