@@ -74,7 +74,7 @@ bool CLab5App::InitializeRenderer()
         return false;
 
     m_renderer.Initialize(m_frame.Device(), m_frame.Context(), m_frame.Compiler(), RHI_BACKEND_OPENGL);
-    return m_ui.Initialize(&m_renderer, float(m_width), float(m_height));
+    return m_ui.Initialize(&m_renderer, float(m_width), float(m_height), &m_experiments);
 }
 
 bool CLab5App::InitializeInput()
@@ -136,8 +136,10 @@ void CLab5App::Update(float deltaTime)
 
     if (m_ui.ConsumeRunRequest())
     {
-        m_algorithm.Run(m_ui.GetParams(), m_result);
-        m_ui.SetResult(&m_result);
+        // The manager's Vector may relocate its elements during insertion.
+        m_ui.DetachExperimentView();
+        const EGeneticStatus status = m_experiments.Run(m_ui.GetParams());
+        m_ui.OnExperimentCompleted(status);
     }
 }
 
@@ -199,6 +201,7 @@ void CLab5App::Shutdown()
     m_input.Shutdown();
 
     m_ui.Shutdown();
+    m_experiments.Clear();
     m_renderer.OnRenderDestroy();
     m_frame.Shutdown();
     m_window.Reset();

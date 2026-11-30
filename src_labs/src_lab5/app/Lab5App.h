@@ -5,7 +5,7 @@
 #include "../../common/GUIPlatformInput.h"
 #include "render/GUIRHI.h"
 #include "ui/Lab5UI.h"
-#include "genetic/GeneticAlgorithm.h"
+#include "genetic/ExperimentManager.h"
 
 class CLab5App
 {
@@ -26,8 +26,7 @@ private:
     CWindowCallback m_windowCallback;
     CGUIRHIFrame m_frame;
     CGUIRHIStrategy m_renderer;
-    CGeneticAlgorithm m_algorithm;
-    SExperimentResult m_result;
+    CExperimentManager m_experiments;
     CLab5UI m_ui;
 
     void* m_nativeWindow = nullptr;

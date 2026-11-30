@@ -2,7 +2,7 @@
 
 #include "pch.h"
 #include "gui.h"
-#include "genetic/GeneticTypes.h"
+#include "genetic/ExperimentManager.h"
 #include "FitnessGraph.h"
 
 class CLab5UI
@@ -19,6 +19,7 @@ private:
     };
 
     static constexpr uint ROW_COUNT = 20;
+    static constexpr uint EXPERIMENT_ROW_COUNT = 8;
     static constexpr uint MAX_GUI_GENERATIONS = 300;
     static constexpr uint MAX_GUI_SEED = 9999;
 
@@ -43,6 +44,11 @@ private:
     SText m_graphEnd;
     krystallic::RefCounted<krystallic::GUI::IGUIControlProxy> m_populationPanel;
     krystallic::RefCounted<krystallic::GUI::IGUIControlProxy> m_reproductionPanel;
+    krystallic::RefCounted<krystallic::GUI::IGUIControlProxy> m_experimentPanel;
+    const CExperimentManager* m_experiments = nullptr;
+    uint m_selectedExperiment = 0;
+    SText m_experimentSelection;
+    SText m_experimentRows[EXPERIMENT_ROW_COUNT];
     SText m_pairTitle;
     SText m_parentRows[2];
     SText m_crossover;
@@ -73,7 +79,18 @@ private:
     void MoveGeneration(int delta);
     void MovePair(int delta);
     void UpdateReproduction();
-    void ShowReproduction(bool visible);
+    enum class EGenerationPanel
+    {
+        Population,
+        Reproduction,
+        Experiments
+    };
+
+    void ShowPanel(EGenerationPanel panel);
+    void SelectExperiment(uint index);
+    void MoveExperiment(int delta);
+    void UpdateExperimentHistory();
+    void SetResult(const SExperimentResult* result);
 
     static ERRCODE OnSliderChanged(int controlIndex, float oldValue, float newValue, void* userData);
     static ERRCODE OnRunPressed();
@@ -83,9 +100,12 @@ private:
     static ERRCODE OnReproductionPressed();
     static ERRCODE OnPreviousPairPressed();
     static ERRCODE OnNextPairPressed();
+    static ERRCODE OnExperimentsPressed();
+    static ERRCODE OnPreviousExperimentPressed();
+    static ERRCODE OnNextExperimentPressed();
 
 public:
-    bool Initialize(krystallic::GUI::IGUIRenderStrategy* renderer, float width, float height);
+    bool Initialize(krystallic::GUI::IGUIRenderStrategy* renderer, float width, float height, const CExperimentManager* experiments);
     void Shutdown();
     void Update(float deltaTime);
     void Resize(float width, float height);
@@ -93,5 +113,6 @@ public:
     krystallic::GUI::IGUIContext* GetContext();
     bool ConsumeRunRequest();
     const SGeneticAlgorithmParams& GetParams() const;
-    void SetResult(const SExperimentResult* result);
+    void DetachExperimentView();
+    void OnExperimentCompleted(EGeneticStatus status);
 };
