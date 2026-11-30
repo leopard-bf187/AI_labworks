@@ -3,54 +3,97 @@
     "configurePresets": [
         {
             "name": "vs2019_win32",
+            "displayName": "VS2019 Win32",
             "generator": "Visual Studio 16 2019",
             "binaryDir": "${sourceDir}/__projects/vs2019_win32",
             "architecture": {
-                "value": "Win32"
-            }
+                "value": "Win32,version=10.0.17763.0"
+            },
+            "toolset": "v142"
         },
         {
             "name": "vs2019_win64",
+            "displayName": "VS2019 Win64",
             "generator": "Visual Studio 16 2019",
             "binaryDir": "${sourceDir}/__projects/vs2019_win64",
             "architecture": {
-                "value": "x64"
-            }
+                "value": "x64,version=10.0.17763.0"
+            },
+            "toolset": "v142"
         },
         {
             "name": "vs2019_winarm64",
+            "displayName": "VS2019 WinARM64",
             "generator": "Visual Studio 16 2019",
             "binaryDir": "${sourceDir}/__projects/vs2019_winarm64",
             "architecture": {
-                "value": "ARM64"
-            }
+                "value": "ARM64,version=10.0.17763.0"
+            },
+            "toolset": "v142"
         },
         {
             "name": "vs2022_win32",
+            "displayName": "VS2022 Win32",
             "generator": "Visual Studio 17 2022",
             "binaryDir": "${sourceDir}/__projects/vs2022_win32",
             "architecture": {
-                "value": "Win32"
-            }
+                "value": "Win32,version=10.0.22621.0"
+            },
+            "toolset": "v143"
         },
         {
             "name": "vs2022_win64",
+            "displayName": "VS2022 Win64",
             "generator": "Visual Studio 17 2022",
             "binaryDir": "${sourceDir}/__projects/vs2022_win64",
             "architecture": {
-                "value": "x64"
-            }
+                "value": "x64,version=10.0.22621.0"
+            },
+            "toolset": "v143"
         },
         {
             "name": "vs2022_winarm64",
+            "displayName": "VS2022 WinARM64",
             "generator": "Visual Studio 17 2022",
             "binaryDir": "${sourceDir}/__projects/vs2022_winarm64",
             "architecture": {
-                "value": "ARM64"
-            }
+                "value": "ARM64,version=10.0.22621.0"
+            },
+            "toolset": "v143"
+        },
+        {
+            "name": "vs2026_win32",
+            "displayName": "VS2026 Win32",
+            "generator": "Visual Studio 18 2026",
+            "binaryDir": "${sourceDir}/__projects/vs2026_win32",
+            "architecture": {
+                "value": "Win32,version=10.0.26100.0"
+            },
+            "toolset": "v145"
+        },
+        {
+            "name": "vs2026_win64",
+            "displayName": "VS2026 Win64",
+            "generator": "Visual Studio 18 2026",
+            "binaryDir": "${sourceDir}/__projects/vs2026_win64",
+            "architecture": {
+                "value": "x64,version=10.0.26100.0"
+            },
+            "toolset": "v145"
+        },
+        {
+            "name": "vs2026_winarm64",
+            "displayName": "VS2026 WinARM64",
+            "generator": "Visual Studio 18 2026",
+            "binaryDir": "${sourceDir}/__projects/vs2026_winarm64",
+            "architecture": {
+                "value": "ARM64,version=10.0.26100.0"
+            },
+            "toolset": "v145"
         },
         {
             "name": "llvm_ninja_win32d",
+            "displayName": "Clang Win32 Debug",
             "generator": "Ninja",
             "binaryDir": "${sourceDir}/__projects/llvm_ninja_win32d",
             "toolchainFile": "${sourceDir}/cmake/toolchains/llvm_msvc16_winsdk17763_win32.cmake",
@@ -61,17 +104,18 @@
         },
         {
             "name": "llvm_ninja_win32c",
+            "displayName": "Clang Win32 Checked",
             "generator": "Ninja",
             "binaryDir": "${sourceDir}/__projects/llvm_ninja_win32c",
             "toolchainFile": "${sourceDir}/cmake/toolchains/llvm_msvc16_winsdk17763_win32.cmake",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Checked",
                 "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
-            },
-            "displayName": "LLVM Ninja Win32 Checked"
+            }
         },
         {
             "name": "llvm_ninja_win32",
+            "displayName": "Clang Win32 Release",
             "generator": "Ninja",
             "binaryDir": "${sourceDir}/__projects/llvm_ninja_win32",
             "toolchainFile": "${sourceDir}/cmake/toolchains/llvm_msvc16_winsdk17763_win32.cmake",
@@ -82,6 +126,7 @@
         },
         {
             "name": "llvm_ninja_win64d",
+            "displayName": "Clang Win64 Debug",
             "generator": "Ninja",
             "binaryDir": "${sourceDir}/__projects/llvm_ninja_win64d",
             "toolchainFile": "${sourceDir}/cmake/toolchains/llvm_msvc16_winsdk17763_win64.cmake",
@@ -92,17 +137,18 @@
         },
         {
             "name": "llvm_ninja_win64c",
+            "displayName": "Clang Win64 Checked",
             "generator": "Ninja",
             "binaryDir": "${sourceDir}/__projects/llvm_ninja_win64c",
             "toolchainFile": "${sourceDir}/cmake/toolchains/llvm_msvc16_winsdk17763_win64.cmake",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Checked",
                 "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
-            },
-            "displayName": "LLVM Ninja Win64 Checked"
+            }
         },
         {
             "name": "llvm_ninja_win64",
+            "displayName": "Clang Win64 Release",
             "generator": "Ninja",
             "binaryDir": "${sourceDir}/__projects/llvm_ninja_win64",
             "toolchainFile": "${sourceDir}/cmake/toolchains/llvm_msvc16_winsdk17763_win64.cmake",
@@ -113,6 +159,7 @@
         },
         {
             "name": "llvm_ninja_winarm64d",
+            "displayName": "Clang WinARM64 Debug",
             "generator": "Ninja",
             "binaryDir": "${sourceDir}/__projects/llvm_ninja_winarm64d",
             "toolchainFile": "${sourceDir}/cmake/toolchains/llvm_msvc16_winsdk17763_arm64.cmake",
@@ -123,17 +170,18 @@
         },
         {
             "name": "llvm_ninja_winarm64c",
+            "displayName": "Clang WinARM64 Checked",
             "generator": "Ninja",
             "binaryDir": "${sourceDir}/__projects/llvm_ninja_winarm64c",
             "toolchainFile": "${sourceDir}/cmake/toolchains/llvm_msvc16_winsdk17763_arm64.cmake",
             "cacheVariables": {
                 "CMAKE_BUILD_TYPE": "Checked",
                 "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
-            },
-            "displayName": "LLVM Ninja WinArm64 Checked"
+            }
         },
         {
             "name": "llvm_ninja_winarm64",
+            "displayName": "Clang WinARM64 Release",
             "generator": "Ninja",
             "binaryDir": "${sourceDir}/__projects/llvm_ninja_winarm64",
             "toolchainFile": "${sourceDir}/cmake/toolchains/llvm_msvc16_winsdk17763_arm64.cmake",
@@ -383,206 +431,306 @@
     "buildPresets": [
         {
             "name": "build_vs2019_win32_debug",
+            "displayName": "Build VS2019 Win32 Debug",
             "configurePreset": "vs2019_win32",
             "configuration": "Debug"
         },
         {
             "name": "build_vs2019_win32_checked",
+            "displayName": "Build VS2019 Win32 Checked",
             "configurePreset": "vs2019_win32",
             "configuration": "Checked"
         },
         {
             "name": "build_vs2019_win32_release",
+            "displayName": "Build VS2019 Win32 Release",
             "configurePreset": "vs2019_win32",
             "configuration": "Release"
         },
         {
             "name": "build_vs2019_win64_debug",
+            "displayName": "Build VS2019 Win64 Debug",
             "configurePreset": "vs2019_win64",
             "configuration": "Debug"
         },
         {
             "name": "build_vs2019_win64_checked",
+            "displayName": "Build VS2019 Win64 Checked",
             "configurePreset": "vs2019_win64",
             "configuration": "Checked"
         },
         {
             "name": "build_vs2019_win64_release",
+            "displayName": "Build VS2019 Win64 Release",
             "configurePreset": "vs2019_win64",
             "configuration": "Release"
         },
         {
             "name": "build_vs2019_winarm64_debug",
+            "displayName": "Build VS2019 WinARM64 Debug",
             "configurePreset": "vs2019_winarm64",
             "configuration": "Debug"
         },
         {
             "name": "build_vs2019_winarm64_checked",
+            "displayName": "Build VS2019 WinARM64 Checked",
             "configurePreset": "vs2019_winarm64",
             "configuration": "Checked"
         },
         {
             "name": "build_vs2019_winarm64_release",
+            "displayName": "Build VS2019 WinARM64 Release",
             "configurePreset": "vs2019_winarm64",
             "configuration": "Release"
         },
         {
             "name": "build_vs2022_win32_debug",
+            "displayName": "Build VS2022 Win32 Debug",
             "configurePreset": "vs2022_win32",
             "configuration": "Debug"
         },
         {
             "name": "build_vs2022_win32_checked",
+            "displayName": "Build VS2022 Win32 Checked",
             "configurePreset": "vs2022_win32",
             "configuration": "Checked"
         },
         {
             "name": "build_vs2022_win32_release",
+            "displayName": "Build VS2022 Win32 Release",
             "configurePreset": "vs2022_win32",
             "configuration": "Release"
         },
         {
             "name": "build_vs2022_win64_debug",
+            "displayName": "Build VS2022 Win64 Debug",
             "configurePreset": "vs2022_win64",
             "configuration": "Debug"
         },
         {
             "name": "build_vs2022_win64_checked",
+            "displayName": "Build VS2022 Win64 Checked",
             "configurePreset": "vs2022_win64",
             "configuration": "Checked"
         },
         {
             "name": "build_vs2022_win64_release",
+            "displayName": "Build VS2022 Win64 Release",
             "configurePreset": "vs2022_win64",
             "configuration": "Release"
         },
         {
             "name": "build_vs2022_winarm64_debug",
+            "displayName": "Build VS2022 WinARM64 Debug",
             "configurePreset": "vs2022_winarm64",
             "configuration": "Debug"
         },
         {
             "name": "build_vs2022_winarm64_checked",
+            "displayName": "Build VS2022 WinARM64 Checked",
             "configurePreset": "vs2022_winarm64",
             "configuration": "Checked"
         },
         {
             "name": "build_vs2022_winarm64_release",
+            "displayName": "Build VS2022 WinARM64 Release",
             "configurePreset": "vs2022_winarm64",
             "configuration": "Release"
         },
         {
+            "name": "build_vs2026_win32_debug",
+            "displayName": "Build VS2026 Win32 Debug",
+            "configurePreset": "vs2026_win32",
+            "configuration": "Debug"
+        },
+        {
+            "name": "build_vs2026_win32_checked",
+            "displayName": "Build VS2026 Win32 Checked",
+            "configurePreset": "vs2026_win32",
+            "configuration": "Checked"
+        },
+        {
+            "name": "build_vs2026_win32_release",
+            "displayName": "Build VS2026 Win32 Release",
+            "configurePreset": "vs2026_win32",
+            "configuration": "Release"
+        },
+        {
+            "name": "build_vs2026_win64_debug",
+            "displayName": "Build VS2026 Win64 Debug",
+            "configurePreset": "vs2026_win64",
+            "configuration": "Debug"
+        },
+        {
+            "name": "build_vs2026_win64_checked",
+            "displayName": "Build VS2026 Win64 Checked",
+            "configurePreset": "vs2026_win64",
+            "configuration": "Checked"
+        },
+        {
+            "name": "build_vs2026_win64_release",
+            "displayName": "Build VS2026 Win64 Release",
+            "configurePreset": "vs2026_win64",
+            "configuration": "Release"
+        },
+        {
+            "name": "build_vs2026_winarm64_debug",
+            "displayName": "Build VS2026 WinARM64 Debug",
+            "configurePreset": "vs2026_winarm64",
+            "configuration": "Debug"
+        },
+        {
+            "name": "build_vs2026_winarm64_checked",
+            "displayName": "Build VS2026 WinARM64 Checked",
+            "configurePreset": "vs2026_winarm64",
+            "configuration": "Checked"
+        },
+        {
+            "name": "build_vs2026_winarm64_release",
+            "displayName": "Build VS2026 WinARM64 Release",
+            "configurePreset": "vs2026_winarm64",
+            "configuration": "Release"
+        },
+        {
             "name": "build_llvm_ninja_win32d",
+            "displayName": "Build Clang Win32 Debug",
             "configurePreset": "llvm_ninja_win32d"
         },
         {
             "name": "build_llvm_ninja_win32c",
+            "displayName": "Build Clang Win32 Checked",
             "configurePreset": "llvm_ninja_win32c"
         },
         {
             "name": "build_llvm_ninja_win32",
+            "displayName": "Build Clang Win32 Release",
             "configurePreset": "llvm_ninja_win32"
         },
         {
             "name": "build_llvm_ninja_win64d",
+            "displayName": "Build Clang Win64 Debug",
             "configurePreset": "llvm_ninja_win64d"
         },
         {
             "name": "build_llvm_ninja_win64c",
+            "displayName": "Build Clang Win64 Checked",
             "configurePreset": "llvm_ninja_win64c"
         },
         {
             "name": "build_llvm_ninja_win64",
+            "displayName": "Build Clang Win64 Release",
             "configurePreset": "llvm_ninja_win64"
         },
         {
             "name": "build_llvm_ninja_winarm64d",
+            "displayName": "Build Clang WinARM64 Debug",
             "configurePreset": "llvm_ninja_winarm64d"
         },
         {
             "name": "build_llvm_ninja_winarm64c",
+            "displayName": "Build Clang WinARM64 Checked",
             "configurePreset": "llvm_ninja_winarm64c"
         },
         {
             "name": "build_llvm_ninja_winarm64",
+            "displayName": "Build Clang WinARM64 Release",
             "configurePreset": "llvm_ninja_winarm64"
         },
         {
             "name": "build_gcc_linux64d",
+            "displayName": "Build GCC Linux64 Debug",
             "configurePreset": "gcc_linux64d"
         },
         {
             "name": "build_gcc_linux64c",
+            "displayName": "Build GCC Linux64 Checked",
             "configurePreset": "gcc_linux64c"
         },
         {
             "name": "build_gcc_linux64",
+            "displayName": "Build GCC Linux64 Release",
             "configurePreset": "gcc_linux64"
         },
         {
             "name": "build_llvm_ninja_linux64d",
+            "displayName": "Build Clang Linux64 Debug",
             "configurePreset": "llvm_ninja_linux64d"
         },
         {
             "name": "build_llvm_ninja_linux64c",
+            "displayName": "Build Clang Linux64 Checked",
             "configurePreset": "llvm_ninja_linux64c"
         },
         {
             "name": "build_llvm_ninja_linux64",
+            "displayName": "Build Clang Linux64 Release",
             "configurePreset": "llvm_ninja_linux64"
         },
         {
             "name": "build_android_arm64d",
+            "displayName": "Build Android ARM64 Debug",
             "configurePreset": "android_arm64d"
         },
         {
             "name": "build_android_arm64c",
+            "displayName": "Build Android ARM64 Checked",
             "configurePreset": "android_arm64c"
         },
         {
             "name": "build_android_arm64",
+            "displayName": "Build Android ARM64 Release",
             "configurePreset": "android_arm64"
         },
         {
             "name": "build_android_arm7d",
+            "displayName": "Build Android ARMv7 Debug",
             "configurePreset": "android_arm7d"
         },
         {
             "name": "build_android_arm7c",
+            "displayName": "Build Android ARMv7 Checked",
             "configurePreset": "android_arm7c"
         },
         {
             "name": "build_android_arm7",
+            "displayName": "Build Android ARMv7 Release",
             "configurePreset": "android_arm7"
         },
         {
             "name": "build_android_x64d",
+            "displayName": "Build Android x86_64 Debug",
             "configurePreset": "android_x64d"
         },
         {
             "name": "build_android_x64c",
+            "displayName": "Build Android x86_64 Checked",
             "configurePreset": "android_x64c"
         },
         {
             "name": "build_android_x64",
+            "displayName": "Build Android x86_64 Release",
             "configurePreset": "android_x64"
         },
         {
             "name": "build_android_x86d",
+            "displayName": "Build Android x86 Debug",
             "configurePreset": "android_x86d"
         },
         {
             "name": "build_android_x86c",
+            "displayName": "Build Android x86 Checked",
             "configurePreset": "android_x86c"
         },
         {
             "name": "build_android_x86",
+            "displayName": "Build Android x86 Release",
             "configurePreset": "android_x86"
         }
     ],
     "testPresets": [
         {
             "name": "test_gcc_linux64d",
+            "displayName": "Test GCC Linux64 Debug",
             "configurePreset": "gcc_linux64d",
             "output": {
                 "outputOnFailure": true
@@ -590,6 +738,7 @@
         },
         {
             "name": "test_gcc_linux64c",
+            "displayName": "Test GCC Linux64 Checked",
             "configurePreset": "gcc_linux64c",
             "output": {
                 "outputOnFailure": true
@@ -597,6 +746,7 @@
         },
         {
             "name": "test_gcc_linux64",
+            "displayName": "Test GCC Linux64 Release",
             "configurePreset": "gcc_linux64",
             "output": {
                 "outputOnFailure": true
@@ -604,6 +754,7 @@
         },
         {
             "name": "test_llvm_ninja_linux64d",
+            "displayName": "Test Clang Linux64 Debug",
             "configurePreset": "llvm_ninja_linux64d",
             "output": {
                 "outputOnFailure": true
@@ -611,6 +762,7 @@
         },
         {
             "name": "test_llvm_ninja_linux64c",
+            "displayName": "Test Clang Linux64 Checked",
             "configurePreset": "llvm_ninja_linux64c",
             "output": {
                 "outputOnFailure": true
@@ -618,6 +770,7 @@
         },
         {
             "name": "test_llvm_ninja_linux64",
+            "displayName": "Test Clang Linux64 Release",
             "configurePreset": "llvm_ninja_linux64",
             "output": {
                 "outputOnFailure": true
@@ -625,6 +778,7 @@
         },
         {
             "name": "test_vs2022_win32_debug",
+            "displayName": "Test VS2022 Win32 Debug",
             "configurePreset": "vs2022_win32",
             "configuration": "Debug",
             "output": {
@@ -639,6 +793,7 @@
         },
         {
             "name": "test_vs2022_win32_checked",
+            "displayName": "Test VS2022 Win32 Checked",
             "configurePreset": "vs2022_win32",
             "configuration": "Checked",
             "output": {
@@ -653,6 +808,7 @@
         },
         {
             "name": "test_vs2022_win32_release",
+            "displayName": "Test VS2022 Win32 Release",
             "configurePreset": "vs2022_win32",
             "configuration": "Release",
             "output": {
@@ -667,6 +823,7 @@
         },
         {
             "name": "test_vs2022_win64_debug",
+            "displayName": "Test VS2022 Win64 Debug",
             "configurePreset": "vs2022_win64",
             "configuration": "Debug",
             "output": {
@@ -681,6 +838,7 @@
         },
         {
             "name": "test_vs2022_win64_checked",
+            "displayName": "Test VS2022 Win64 Checked",
             "configurePreset": "vs2022_win64",
             "configuration": "Checked",
             "output": {
@@ -695,6 +853,7 @@
         },
         {
             "name": "test_vs2022_win64_release",
+            "displayName": "Test VS2022 Win64 Release",
             "configurePreset": "vs2022_win64",
             "configuration": "Release",
             "output": {
@@ -708,7 +867,98 @@
             }
         },
         {
+            "name": "test_vs2026_win32_debug",
+            "displayName": "Test VS2026 Win32 Debug",
+            "configurePreset": "vs2026_win32",
+            "configuration": "Debug",
+            "output": {
+                "outputOnFailure": true
+            },
+            "execution": {
+                "stopOnFailure": false
+            },
+            "environment": {
+                "PATH": "${sourceDir}/__build/MSVC/Win32d;$penv{PATH}"
+            }
+        },
+        {
+            "name": "test_vs2026_win32_checked",
+            "displayName": "Test VS2026 Win32 Checked",
+            "configurePreset": "vs2026_win32",
+            "configuration": "Checked",
+            "output": {
+                "outputOnFailure": true
+            },
+            "execution": {
+                "stopOnFailure": false
+            },
+            "environment": {
+                "PATH": "${sourceDir}/__build/MSVC/Win32c;$penv{PATH}"
+            }
+        },
+        {
+            "name": "test_vs2026_win32_release",
+            "displayName": "Test VS2026 Win32 Release",
+            "configurePreset": "vs2026_win32",
+            "configuration": "Release",
+            "output": {
+                "outputOnFailure": true
+            },
+            "execution": {
+                "stopOnFailure": false
+            },
+            "environment": {
+                "PATH": "${sourceDir}/__build/MSVC/Win32;$penv{PATH}"
+            }
+        },
+        {
+            "name": "test_vs2026_win64_debug",
+            "displayName": "Test VS2026 Win64 Debug",
+            "configurePreset": "vs2026_win64",
+            "configuration": "Debug",
+            "output": {
+                "outputOnFailure": true
+            },
+            "execution": {
+                "stopOnFailure": false
+            },
+            "environment": {
+                "PATH": "${sourceDir}/__build/MSVC/Win64d;$penv{PATH}"
+            }
+        },
+        {
+            "name": "test_vs2026_win64_checked",
+            "displayName": "Test VS2026 Win64 Checked",
+            "configurePreset": "vs2026_win64",
+            "configuration": "Checked",
+            "output": {
+                "outputOnFailure": true
+            },
+            "execution": {
+                "stopOnFailure": false
+            },
+            "environment": {
+                "PATH": "${sourceDir}/__build/MSVC/Win64c;$penv{PATH}"
+            }
+        },
+        {
+            "name": "test_vs2026_win64_release",
+            "displayName": "Test VS2026 Win64 Release",
+            "configurePreset": "vs2026_win64",
+            "configuration": "Release",
+            "output": {
+                "outputOnFailure": true
+            },
+            "execution": {
+                "stopOnFailure": false
+            },
+            "environment": {
+                "PATH": "${sourceDir}/__build/MSVC/Win64;$penv{PATH}"
+            }
+        },
+        {
             "name": "test_llvm_ninja_win32d",
+            "displayName": "Test Clang Win32 Debug",
             "configurePreset": "llvm_ninja_win32d",
             "output": {
                 "outputOnFailure": true
@@ -722,6 +972,7 @@
         },
         {
             "name": "test_llvm_ninja_win32c",
+            "displayName": "Test Clang Win32 Checked",
             "configurePreset": "llvm_ninja_win32c",
             "output": {
                 "outputOnFailure": true
@@ -735,6 +986,7 @@
         },
         {
             "name": "test_llvm_ninja_win32",
+            "displayName": "Test Clang Win32 Release",
             "configurePreset": "llvm_ninja_win32",
             "output": {
                 "outputOnFailure": true
@@ -748,6 +1000,7 @@
         },
         {
             "name": "test_llvm_ninja_win64d",
+            "displayName": "Test Clang Win64 Debug",
             "configurePreset": "llvm_ninja_win64d",
             "output": {
                 "outputOnFailure": true
@@ -761,6 +1014,7 @@
         },
         {
             "name": "test_llvm_ninja_win64c",
+            "displayName": "Test Clang Win64 Checked",
             "configurePreset": "llvm_ninja_win64c",
             "output": {
                 "outputOnFailure": true
@@ -774,6 +1028,7 @@
         },
         {
             "name": "test_llvm_ninja_win64",
+            "displayName": "Test Clang Win64 Release",
             "configurePreset": "llvm_ninja_win64",
             "output": {
                 "outputOnFailure": true
