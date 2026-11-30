@@ -224,7 +224,7 @@ bool CLab5UI::CreateControls()
 
     for (int i = 0; i < SLOT_COUNT; ++i)
     {
-        const float y = 8.0f + i * 49.0f;
+        const float y = 8.0f + i * 46.0f;
         char titleID[64], valueID[64], sliderID[64];
         std::snprintf(titleID, sizeof(titleID), "paramTitle%d", i);
         std::snprintf(valueID, sizeof(valueID), "paramValue%d", i);
@@ -235,10 +235,10 @@ bool CLab5UI::CreateControls()
             return false;
     }
 
-    if (!CreateButton("runButton", "Запустить эксперимент", input, CVector2(12.0f, 251.0f), CVector2(282.0f, 26.0f), OnRunPressed) ||
-        !CreateButton("singleGraph", "Один", input, CVector2(12.0f, 281.0f), CVector2(78.0f, 23.0f), OnSingleGraphPressed) ||
-        !CreateButton("compareGraph", "Сравнить", input, CVector2(96.0f, 281.0f), CVector2(100.0f, 23.0f), OnCompareGraphPressed) ||
-        !CreateButton("exportResults", "Экспорт", input, CVector2(202.0f, 281.0f), CVector2(92.0f, 23.0f), OnExportPressed) ||
+    if (!CreateButton("runButton", "Запустить эксперимент", input, CVector2(12.0f, 240.0f), CVector2(282.0f, 26.0f), OnRunPressed) ||
+        !CreateButton("singleGraph", "Один", input, CVector2(12.0f, 270.0f), CVector2(78.0f, 23.0f), OnSingleGraphPressed) ||
+        !CreateButton("compareGraph", "Сравнить", input, CVector2(96.0f, 270.0f), CVector2(100.0f, 23.0f), OnCompareGraphPressed) ||
+        !CreateButton("exportResults", "Экспорт", input, CVector2(202.0f, 270.0f), CVector2(92.0f, 23.0f), OnExportPressed) ||
         !CreateDynamicLabel("bestResult", "Нет результата", fitness, CVector2(14.0f, 6.0f), CVector2(640.0f, 26.0f), m_best) ||
         !CreateDynamicLabel("runStatus", "Готово", fitness, CVector2(14.0f, 35.0f), CVector2(640.0f, 24.0f), m_status) ||
         !CreateGraph(fitness))
@@ -266,16 +266,16 @@ bool CLab5UI::CreateGenerationPanels(int parentIndex)
     int population = -1;
     int reproduction = -1;
     int experiments = -1;
-    if (!CreateFrame("populationPanel", parentIndex, CVector2(10.0f, 58.0f), CVector2(984.0f, 212.0f), &population) ||
-        !CreateFrame("reproductionPanel", parentIndex, CVector2(10.0f, 58.0f), CVector2(984.0f, 212.0f), &reproduction) ||
-        !CreateFrame("experimentPanel", parentIndex, CVector2(10.0f, 58.0f), CVector2(984.0f, 212.0f), &experiments))
+    if (!CreateFrame("populationPanel", parentIndex, CVector2(10.0f, 58.0f), CVector2(974.0f, 200.0f), &population) ||
+        !CreateFrame("reproductionPanel", parentIndex, CVector2(10.0f, 58.0f), CVector2(974.0f, 200.0f), &reproduction) ||
+        !CreateFrame("experimentPanel", parentIndex, CVector2(10.0f, 58.0f), CVector2(974.0f, 200.0f), &experiments))
         return false;
 
     for (uint i = 0; i < 2; ++i)
     {
         char id[64];
         std::snprintf(id, sizeof(id), "popHeader%u", i);
-        if (!CreateStaticLabel(id, "#   Хромосома   b          x               Fitness", population, CVector2(8.0f + i * 490.0f, 2.0f), CVector2(474.0f, 18.0f)))
+        if (!CreateStaticLabel(id, "#   Хромосома   b          x               Fitness", population, CVector2(8.0f + i * 480.0f, 2.0f), CVector2(464.0f, 18.0f)))
             return false;
     }
 
@@ -283,18 +283,18 @@ bool CLab5UI::CreateGenerationPanels(int parentIndex)
     {
         char id[64];
         std::snprintf(id, sizeof(id), "popRow%u", i);
-        const float x = 8.0f + (i / 10) * 490.0f;
-        const float y = 21.0f + (i % 10) * 18.0f;
-        if (!CreateDynamicLabel(id, " ", population, CVector2(x, y), CVector2(474.0f, 18.0f), m_rows[i]))
+        const float x = 8.0f + (i / 10) * 480.0f;
+        const float y = 21.0f + (i % 10) * 17.0f;
+        if (!CreateDynamicLabel(id, " ", population, CVector2(x, y), CVector2(464.0f, 17.0f), m_rows[i]))
             return false;
     }
 
     if (!CreateButton("prevPair", "< Пара", reproduction, CVector2(8.0f, 4.0f), CVector2(90.0f, 22.0f), OnPreviousPairPressed) ||
         !CreateButton("nextPair", "Пара >", reproduction, CVector2(106.0f, 4.0f), CVector2(90.0f, 22.0f), OnNextPairPressed) ||
-        !CreateDynamicLabel("pairTitle", "Нет данных", reproduction, CVector2(208.0f, 4.0f), CVector2(760.0f, 22.0f), m_pairTitle) ||
-        !CreateDynamicLabel("parent1", " ", reproduction, CVector2(12.0f, 30.0f), CVector2(956.0f, 22.0f), m_parentRows[0]) ||
-        !CreateDynamicLabel("parent2", " ", reproduction, CVector2(12.0f, 53.0f), CVector2(956.0f, 22.0f), m_parentRows[1]) ||
-        !CreateDynamicLabel("crossoverInfo", " ", reproduction, CVector2(12.0f, 76.0f), CVector2(956.0f, 22.0f), m_crossover))
+        !CreateDynamicLabel("pairTitle", "Нет данных", reproduction, CVector2(208.0f, 4.0f), CVector2(744.0f, 22.0f), m_pairTitle) ||
+        !CreateDynamicLabel("parent1", " ", reproduction, CVector2(12.0f, 30.0f), CVector2(940.0f, 22.0f), m_parentRows[0]) ||
+        !CreateDynamicLabel("parent2", " ", reproduction, CVector2(12.0f, 53.0f), CVector2(940.0f, 22.0f), m_parentRows[1]) ||
+        !CreateDynamicLabel("crossoverInfo", " ", reproduction, CVector2(12.0f, 76.0f), CVector2(940.0f, 22.0f), m_crossover))
         return false;
 
     for (uint i = 0; i < 2; ++i)
@@ -302,20 +302,20 @@ bool CLab5UI::CreateGenerationPanels(int parentIndex)
         char childID[64], mutationID[64];
         std::snprintf(childID, sizeof(childID), "child%u", i);
         std::snprintf(mutationID, sizeof(mutationID), "mutation%u", i);
-        const float y = 102.0f + i * 48.0f;
-        if (!CreateDynamicLabel(childID, " ", reproduction, CVector2(12.0f, y), CVector2(956.0f, 22.0f), m_childRows[i]) ||
-            !CreateDynamicLabel(mutationID, " ", reproduction, CVector2(30.0f, y + 22.0f), CVector2(938.0f, 22.0f), m_mutationRows[i]))
+        const float y = 100.0f + i * 46.0f;
+        if (!CreateDynamicLabel(childID, " ", reproduction, CVector2(12.0f, y), CVector2(940.0f, 22.0f), m_childRows[i]) ||
+            !CreateDynamicLabel(mutationID, " ", reproduction, CVector2(30.0f, y + 22.0f), CVector2(922.0f, 22.0f), m_mutationRows[i]))
             return false;
     }
 
-    if (!CreateStaticLabel("historyHint", "Выберите эксперимент кнопками < Эксп. и Эксп. >. Звёздочка обозначает выбранный результат.", experiments, CVector2(8.0f, 3.0f), CVector2(960.0f, 22.0f)))
+    if (!CreateStaticLabel("historyHint", "Выберите эксперимент кнопками < Эксп. и Эксп. >. Звёздочка обозначает выбранный результат.", experiments, CVector2(8.0f, 3.0f), CVector2(944.0f, 22.0f)))
         return false;
 
     for (uint i = 0; i < EXPERIMENT_ROW_COUNT; ++i)
     {
         char id[64];
         std::snprintf(id, sizeof(id), "experimentRow%u", i);
-        if (!CreateDynamicLabel(id, " ", experiments, CVector2(8.0f, 28.0f + i * 22.0f), CVector2(960.0f, 22.0f), m_experimentRows[i]))
+        if (!CreateDynamicLabel(id, " ", experiments, CVector2(8.0f, 28.0f + i * 20.0f), CVector2(944.0f, 20.0f), m_experimentRows[i]))
             return false;
     }
 
