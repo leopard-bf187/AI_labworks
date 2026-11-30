@@ -208,7 +208,7 @@ bool CLab5UI::CreateControls()
     if (!CreateFrame("mainFrame", -1, CVector2(12.0f, 34.0f), CVector2(1036.0f, 664.0f), &frame) ||
         !CreateGroup("inputGroup", "Параметры алгоритма", frame, CVector2(14.0f, 14.0f), CVector2(318.0f, 330.0f), &input) ||
         !CreateGroup("fitnessGroup", "Эволюция fitness", frame, CVector2(344.0f, 14.0f), CVector2(678.0f, 330.0f), &fitness) ||
-        !CreateGroup("populationGroup", "Популяция", frame, CVector2(14.0f, 354.0f), CVector2(1008.0f, 296.0f), &population))
+        !CreateGroup("populationGroup", "Просмотр поколения", frame, CVector2(14.0f, 354.0f), CVector2(1008.0f, 296.0f), &population))
         return false;
 
     const char* names[] = {"Популяция (N)", "Кроссовер (pc)", "Мутация (pm)", "Поколения (G)", "Зерно ГСЧ (seed)"};
@@ -242,11 +242,26 @@ bool CLab5UI::CreateControls()
         !CreateDynamicLabel("generationStats", "-", population, CVector2(425.0f, 3.0f), CVector2(560.0f, 24.0f), m_stats))
         return false;
 
+    return CreateGenerationPanels(population);
+}
+
+bool CLab5UI::CreateGenerationPanels(int parentIndex)
+{
+    if (!CreateButton("showPopulation", "Популяция", parentIndex, CVector2(12.0f, 29.0f), CVector2(140.0f, 24.0f), OnPopulationPressed) ||
+        !CreateButton("showReproduction", "Размножение", parentIndex, CVector2(160.0f, 29.0f), CVector2(150.0f, 24.0f), OnReproductionPressed))
+        return false;
+
+    int population = -1;
+    int reproduction = -1;
+    if (!CreateFrame("populationPanel", parentIndex, CVector2(10.0f, 58.0f), CVector2(984.0f, 212.0f), &population) ||
+        !CreateFrame("reproductionPanel", parentIndex, CVector2(10.0f, 58.0f), CVector2(984.0f, 212.0f), &reproduction))
+        return false;
+
     for (uint i = 0; i < 2; ++i)
     {
         char id[64];
         std::snprintf(id, sizeof(id), "popHeader%u", i);
-        if (!CreateStaticLabel(id, "#   Хромосома   b          x               Fitness", population, CVector2(12.0f + i * 496.0f, 31.0f), CVector2(480.0f, 20.0f)))
+        if (!CreateStaticLabel(id, "#   Хромосома   b          x               Fitness", population, CVector2(8.0f + i * 490.0f, 2.0f), CVector2(474.0f, 18.0f)))
             return false;
     }
 
@@ -254,12 +269,36 @@ bool CLab5UI::CreateControls()
     {
         char id[64];
         std::snprintf(id, sizeof(id), "popRow%u", i);
-        const float x = 12.0f + (i / 10) * 496.0f;
-        const float y = 51.0f + (i % 10) * 20.0f;
-        if (!CreateDynamicLabel(id, "-", population, CVector2(x, y), CVector2(480.0f, 20.0f), m_rows[i]))
+        const float x = 8.0f + (i / 10) * 490.0f;
+        const float y = 21.0f + (i % 10) * 18.0f;
+        if (!CreateDynamicLabel(id, " ", population, CVector2(x, y), CVector2(474.0f, 18.0f), m_rows[i]))
             return false;
     }
 
+    if (!CreateButton("prevPair", "< Пара", reproduction, CVector2(8.0f, 4.0f), CVector2(90.0f, 22.0f), OnPreviousPairPressed) ||
+        !CreateButton("nextPair", "Пара >", reproduction, CVector2(106.0f, 4.0f), CVector2(90.0f, 22.0f), OnNextPairPressed) ||
+        !CreateDynamicLabel("pairTitle", "Нет данных", reproduction, CVector2(208.0f, 4.0f), CVector2(760.0f, 22.0f), m_pairTitle) ||
+        !CreateDynamicLabel("parent1", " ", reproduction, CVector2(12.0f, 30.0f), CVector2(956.0f, 22.0f), m_parentRows[0]) ||
+        !CreateDynamicLabel("parent2", " ", reproduction, CVector2(12.0f, 53.0f), CVector2(956.0f, 22.0f), m_parentRows[1]) ||
+        !CreateDynamicLabel("crossoverInfo", " ", reproduction, CVector2(12.0f, 76.0f), CVector2(956.0f, 22.0f), m_crossover))
+        return false;
+
+    for (uint i = 0; i < 2; ++i)
+    {
+        char childID[64], mutationID[64];
+        std::snprintf(childID, sizeof(childID), "child%u", i);
+        std::snprintf(mutationID, sizeof(mutationID), "mutation%u", i);
+        const float y = 102.0f + i * 48.0f;
+        if (!CreateDynamicLabel(childID, " ", reproduction, CVector2(12.0f, y), CVector2(956.0f, 22.0f), m_childRows[i]) ||
+            !CreateDynamicLabel(mutationID, " ", reproduction, CVector2(30.0f, y + 22.0f), CVector2(938.0f, 22.0f), m_mutationRows[i]))
+            return false;
+    }
+
+    if (m_context->GetControlProxy(population, m_populationPanel.ReleaseAndGetAddressOf()) != GUI_ERR_OK || !m_populationPanel.Get() ||
+        m_context->GetControlProxy(reproduction, m_reproductionPanel.ReleaseAndGetAddressOf()) != GUI_ERR_OK || !m_reproductionPanel.Get())
+        return false;
+
+    ShowReproduction(false);
     return true;
 }
 
@@ -343,7 +382,169 @@ void CLab5UI::MoveGeneration(int delta)
     if (next < 0 || next >= static_cast<int>(m_graphView.result->generations.Size()))
         return;
     m_graphView.selectedGeneration = static_cast<uint>(next);
+    m_selectedPair = 0;
     UpdatePopulation();
+    UpdateReproduction();
+}
+
+ERRCODE CLab5UI::OnPopulationPressed()
+{
+    if (!g_activeUI)
+        return GUI_ERR_INVALID_ARG;
+    g_activeUI->ShowReproduction(false);
+    return GUI_ERR_OK;
+}
+
+ERRCODE CLab5UI::OnReproductionPressed()
+{
+    if (!g_activeUI)
+        return GUI_ERR_INVALID_ARG;
+    g_activeUI->ShowReproduction(true);
+    return GUI_ERR_OK;
+}
+
+ERRCODE CLab5UI::OnPreviousPairPressed()
+{
+    if (!g_activeUI)
+        return GUI_ERR_INVALID_ARG;
+    g_activeUI->MovePair(-1);
+    return GUI_ERR_OK;
+}
+
+ERRCODE CLab5UI::OnNextPairPressed()
+{
+    if (!g_activeUI)
+        return GUI_ERR_INVALID_ARG;
+    g_activeUI->MovePair(1);
+    return GUI_ERR_OK;
+}
+
+void CLab5UI::ShowReproduction(bool visible)
+{
+    if (!m_populationPanel.Get() || !m_reproductionPanel.Get())
+        return;
+
+    const dword populationState = m_populationPanel->GetState();
+    const dword reproductionState = m_reproductionPanel->GetState();
+    m_populationPanel->SetState(visible ? populationState & ~GUI_STATE_VISIBLE : populationState | GUI_STATE_VISIBLE);
+    m_reproductionPanel->SetState(visible ? reproductionState | GUI_STATE_VISIBLE : reproductionState & ~GUI_STATE_VISIBLE);
+    if (visible)
+        UpdateReproduction();
+}
+
+void CLab5UI::MovePair(int delta)
+{
+    const SExperimentResult* result = m_graphView.result;
+    const uint generationIndex = m_graphView.selectedGeneration;
+    if (!result || result->status != EGeneticStatus::Success || generationIndex == 0 || generationIndex >= result->generations.Size())
+        return;
+
+    const SGeneration& generation = result->generations[generationIndex];
+    const int next = static_cast<int>(m_selectedPair) + delta;
+    if (next < 0 || next >= static_cast<int>(generation.reproduction.Size()))
+        return;
+
+    m_selectedPair = static_cast<uint>(next);
+    UpdateReproduction();
+}
+
+void CLab5UI::UpdateReproduction()
+{
+    const SExperimentResult* result = m_graphView.result;
+    const uint generationIndex = m_graphView.selectedGeneration;
+    const bool valid = result && result->status == EGeneticStatus::Success && generationIndex < result->generations.Size();
+
+    if (!valid || generationIndex == 0 || result->generations[generationIndex].reproduction.Empty())
+    {
+        SetText(m_pairTitle, valid && generationIndex == 0 ? "Начальная популяция: хромосомы созданы случайно." : "Нет данных о размножении.");
+        SetText(m_crossover, " ");
+        for (uint i = 0; i < 2; ++i)
+        {
+            SetText(m_parentRows[i], " ");
+            SetText(m_childRows[i], " ");
+            SetText(m_mutationRows[i], " ");
+        }
+        return;
+    }
+
+    const SGeneration& generation = result->generations[generationIndex];
+    const SGeneration& previous = result->generations[generationIndex - 1];
+    if (m_selectedPair >= generation.reproduction.Size())
+        m_selectedPair = 0;
+    const SReproduction& record = generation.reproduction[m_selectedPair];
+    char text[384];
+
+    std::snprintf(text, sizeof(text), "Пара %u / %u | Переход: поколение %u -> %u", m_selectedPair + 1, generation.reproduction.Size(), previous.index, generation.index);
+    SetText(m_pairTitle, text);
+
+    for (uint i = 0; i < 2; ++i)
+    {
+        const SParentSelection& selection = record.parents[i];
+        const SGeneticIndividual& first = previous.population[selection.firstCandidate];
+        const SGeneticIndividual& second = previous.population[selection.secondCandidate];
+        const SGeneticIndividual& parent = previous.population[selection.selectedIndex];
+        const Stdlib::String bits = ChromosomeToString(parent.chromosome);
+        std::snprintf(text, sizeof(text), "Родитель %u: турнир #%u (%.6f) и #%u (%.6f) | выбран #%u: %s, f(x)=%.6f", i + 1, selection.firstCandidate + 1, first.fitness, selection.secondCandidate + 1, second.fitness, selection.selectedIndex + 1, bits.CStr(), parent.fitness);
+        SetText(m_parentRows[i], text);
+    }
+
+    if (record.crossoverPoint)
+    {
+        char parents[2][g_chromosomeLength + 2]{};
+        for (uint i = 0; i < 2; ++i)
+        {
+            const Chromosome chromosome = previous.population[record.parents[i].selectedIndex].chromosome;
+            uint pos = 0;
+            for (uint bit = 0; bit < g_chromosomeLength; ++bit)
+            {
+                if (bit == record.crossoverPoint)
+                    parents[i][pos++] = '|';
+                parents[i][pos++] = (chromosome & (1u << (g_chromosomeLength - 1 - bit))) ? '1' : '0';
+            }
+        }
+        std::snprintf(text, sizeof(text), "Кроссовер: выполнен, точка %u (слева) | %s + %s", record.crossoverPoint, parents[0], parents[1]);
+        SetText(m_crossover, text);
+    }
+    else
+        SetText(m_crossover, "Кроссовер: пропущен. Потомки копируют хромосомы родителей до мутации.");
+
+    for (uint i = 0; i < 2; ++i)
+    {
+        if (i >= record.childCount)
+        {
+            SetText(m_childRows[i], "Второй потомок не включён в популяцию (нечётное N).");
+            SetText(m_mutationRows[i], " ");
+            continue;
+        }
+
+        const SOffspring& child = record.children[i];
+        const uint index = record.firstChildIndex + i;
+        const SGeneticIndividual& individual = generation.population[index];
+        const Stdlib::String before = ChromosomeToString(child.beforeMutation);
+        const Stdlib::String after = ChromosomeToString(child.chromosome);
+        const Stdlib::String mask = ChromosomeToString(child.mutationMask);
+        std::snprintf(text, sizeof(text), "Потомок #%u: %s -> %s | x=%.6f, f(x)=%.6f", index + 1, before.CStr(), after.CStr(), individual.x, individual.fitness);
+        SetText(m_childRows[i], text);
+
+        if (!child.mutationMask)
+        {
+            SetText(m_mutationRows[i], "Мутация: нет.");
+            continue;
+        }
+
+        Stdlib::String mutations("Мутации: ");
+        for (uint bit = 0; bit < g_chromosomeLength; ++bit)
+        {
+            const uint bitMask = 1u << (g_chromosomeLength - 1 - bit);
+            if (!(child.mutationMask & bitMask))
+                continue;
+            std::snprintf(text, sizeof(text), "бит %u: %d->%d; ", bit + 1, (child.beforeMutation & bitMask) ? 1 : 0, (child.chromosome & bitMask) ? 1 : 0);
+            mutations.Append(text);
+        }
+        mutations.Append("маска: ");
+        mutations.Append(mask);
+        SetText(m_mutationRows[i], mutations.CStr());
+    }
 }
 
 void CLab5UI::UpdatePopulation()
@@ -385,12 +586,14 @@ void CLab5UI::SetResult(const SExperimentResult* result)
 {
     m_graphView.result = result;
     m_graphView.selectedGeneration = 0;
+    m_selectedPair = 0;
 
     if (!result || result->status != EGeneticStatus::Success)
     {
         SetText(m_best, "Нет корректного результата");
         SetText(m_status, "Ошибка эксперимента.");
         UpdatePopulation();
+        UpdateReproduction();
         return;
     }
 
@@ -406,6 +609,7 @@ void CLab5UI::SetResult(const SExperimentResult* result)
     std::snprintf(text, sizeof(text), "%u", p.generationCount);
     SetText(m_graphEnd, text);
     UpdatePopulation();
+    UpdateReproduction();
 }
 
 bool CLab5UI::Initialize(IGUIRenderStrategy* renderer, float width, float height)
@@ -477,6 +681,8 @@ void CLab5UI::Shutdown()
     if (g_activeUI == this)
         g_activeUI = nullptr;
 
+    m_populationPanel.Reset();
+    m_reproductionPanel.Reset();
     m_context.Reset();
     for (int i = 0; i < SLOT_COUNT; ++i)
     {
@@ -490,6 +696,15 @@ void CLab5UI::Shutdown()
     m_generation.string.Reset();
     m_stats.string.Reset();
     m_graphEnd.string.Reset();
+    m_pairTitle.string.Reset();
+    m_crossover.string.Reset();
+    for (uint i = 0; i < 2; ++i)
+    {
+        m_parentRows[i].string.Reset();
+        m_childRows[i].string.Reset();
+        m_mutationRows[i].string.Reset();
+    }
+    m_selectedPair = 0;
     m_stringTable.Reset();
     m_fonts[0].Reset();
     m_fonts[1].Reset();

@@ -41,6 +41,14 @@ private:
     SText m_stats;
     SText m_rows[ROW_COUNT];
     SText m_graphEnd;
+    krystallic::RefCounted<krystallic::GUI::IGUIControlProxy> m_populationPanel;
+    krystallic::RefCounted<krystallic::GUI::IGUIControlProxy> m_reproductionPanel;
+    SText m_pairTitle;
+    SText m_parentRows[2];
+    SText m_crossover;
+    SText m_childRows[2];
+    SText m_mutationRows[2];
+    uint m_selectedPair = 0;
     SGeneticAlgorithmParams m_params{};
     int m_sliders[SLOT_COUNT] = {-1, -1, -1, -1, -1};
     int m_slotIDs[SLOT_COUNT] = {0, 1, 2, 3, 4};
@@ -50,6 +58,7 @@ private:
     bool AddText(const char* id, const char* value, krystallic::GUI::GUI_TEXT_REF& ref);
     bool AddDynamicText(const char* id, const char* value, SText& text);
     bool CreateControls();
+    bool CreateGenerationPanels(int parentIndex);
     bool CreateFrame(const char* id, int parentIndex, const krystallic::SIMDMath::CVector2& pos, const krystallic::SIMDMath::CVector2& size, int* outIndex);
     bool CreateGroup(const char* id, const char* title, int parentIndex, const krystallic::SIMDMath::CVector2& pos, const krystallic::SIMDMath::CVector2& size, int* outIndex);
     bool CreateLabel(const char* id, int parentIndex, const krystallic::SIMDMath::CVector2& pos, const krystallic::SIMDMath::CVector2& size, const krystallic::GUI::GUI_TEXT_REF& ref);
@@ -62,11 +71,18 @@ private:
     void UpdateParameterLabels();
     void UpdatePopulation();
     void MoveGeneration(int delta);
+    void MovePair(int delta);
+    void UpdateReproduction();
+    void ShowReproduction(bool visible);
 
     static ERRCODE OnSliderChanged(int controlIndex, float oldValue, float newValue, void* userData);
     static ERRCODE OnRunPressed();
     static ERRCODE OnPreviousPressed();
     static ERRCODE OnNextPressed();
+    static ERRCODE OnPopulationPressed();
+    static ERRCODE OnReproductionPressed();
+    static ERRCODE OnPreviousPairPressed();
+    static ERRCODE OnNextPairPressed();
 
 public:
     bool Initialize(krystallic::GUI::IGUIRenderStrategy* renderer, float width, float height);
