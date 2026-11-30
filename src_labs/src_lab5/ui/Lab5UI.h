@@ -1,0 +1,81 @@
+#pragma once
+
+#include "pch.h"
+#include "gui.h"
+#include "genetic/GeneticTypes.h"
+#include "FitnessGraph.h"
+
+class CLab5UI
+{
+private:
+    enum EInputSlot : int
+    {
+        SLOT_POPULATION,
+        SLOT_CROSSOVER,
+        SLOT_MUTATION,
+        SLOT_GENERATIONS,
+        SLOT_SEED,
+        SLOT_COUNT
+    };
+
+    static constexpr unsigned int ROW_COUNT = 20;
+    static constexpr unsigned int MAX_GUI_GENERATIONS = 300;
+    static constexpr unsigned int MAX_GUI_SEED = 9999;
+
+    struct SText
+    {
+        krystallic::GUI::GUI_TEXT_REF ref{};
+        krystallic::RefCounted<krystallic::GUI::IGUIString> string;
+    };
+
+    CFitnessGraphSystem m_graphSystem;
+    SFitnessGraphView m_graphView{};
+    krystallic::RefCounted<krystallic::GUI::IGUIContext> m_context;
+    krystallic::RefCounted<krystallic::GUI::IGUIStringTable> m_stringTable;
+    krystallic::RefCounted<krystallic::GUI::IGUIFont> m_fonts[2];
+    krystallic::GUI::GUI_TEXT_STYLE m_textStyle{};
+    SText m_values[SLOT_COUNT];
+    SText m_best;
+    SText m_status;
+    SText m_generation;
+    SText m_stats;
+    SText m_rows[ROW_COUNT];
+    SText m_graphEnd;
+    SGeneticAlgorithmParams m_params{};
+    int m_sliders[SLOT_COUNT] = {-1, -1, -1, -1, -1};
+    int m_slotIDs[SLOT_COUNT] = {0, 1, 2, 3, 4};
+    bool m_runRequested = false;
+
+    bool LoadFonts();
+    bool AddText(const char* id, const char* value, krystallic::GUI::GUI_TEXT_REF& ref);
+    bool AddDynamicText(const char* id, const char* value, SText& text);
+    bool CreateControls();
+    bool CreateFrame(const char* id, int parentIndex, const krystallic::SIMDMath::CVector2& pos, const krystallic::SIMDMath::CVector2& size, int* outIndex);
+    bool CreateGroup(const char* id, const char* title, int parentIndex, const krystallic::SIMDMath::CVector2& pos, const krystallic::SIMDMath::CVector2& size, int* outIndex);
+    bool CreateLabel(const char* id, int parentIndex, const krystallic::SIMDMath::CVector2& pos, const krystallic::SIMDMath::CVector2& size, const krystallic::GUI::GUI_TEXT_REF& ref);
+    bool CreateStaticLabel(const char* id, const char* value, int parentIndex, const krystallic::SIMDMath::CVector2& pos, const krystallic::SIMDMath::CVector2& size);
+    bool CreateDynamicLabel(const char* id, const char* value, int parentIndex, const krystallic::SIMDMath::CVector2& pos, const krystallic::SIMDMath::CVector2& size, SText& text);
+    bool CreateSlider(const char* id, int parentIndex, const krystallic::SIMDMath::CVector2& pos, float minValue, float maxValue, float value, float step, EInputSlot slot);
+    bool CreateGraph(int parentIndex);
+    bool CreateButton(const char* id, const char* title, int parentIndex, const krystallic::SIMDMath::CVector2& pos, const krystallic::SIMDMath::CVector2& size, ERRCODE (*callback)());
+    void SetText(SText& destination, const char* text);
+    void UpdateParameterLabels();
+    void UpdatePopulation();
+    void MoveGeneration(int delta);
+
+    static ERRCODE OnSliderChanged(int controlIndex, float oldValue, float newValue, void* userData);
+    static ERRCODE OnRunPressed();
+    static ERRCODE OnPreviousPressed();
+    static ERRCODE OnNextPressed();
+
+public:
+    bool Initialize(krystallic::GUI::IGUIRenderStrategy* renderer, float width, float height);
+    void Shutdown();
+    void Update(float deltaTime);
+    void Resize(float width, float height);
+
+    krystallic::GUI::IGUIContext* GetContext();
+    bool ConsumeRunRequest();
+    const SGeneticAlgorithmParams& GetParams() const;
+    void SetResult(const SExperimentResult* result);
+};

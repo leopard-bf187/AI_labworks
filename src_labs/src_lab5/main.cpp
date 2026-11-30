@@ -1,3 +1,4 @@
+#include "app/Lab5App.h"
 #include "genetic/GeneticAlgorithm.h"
 #include "genetic/GeneticLog.h"
 
@@ -23,13 +24,13 @@ namespace
     }
 }
 
-int main(int argc, char** argv)
+static int RunConsole(int argc, char** argv)
 {
     SGeneticAlgorithmParams params{};
     if (argc != 1 && (argc != 6 || !ParseUnsigned(argv[1], params.populationSize) || !ParseProbability(argv[2], params.crossoverProbability) ||
         !ParseProbability(argv[3], params.mutationProbability) || !ParseUnsigned(argv[4], params.generationCount) || !ParseUnsigned(argv[5], params.seed)))
     {
-        std::cerr << "Usage: AI_Lab5 [N pc pm G seed]\n";
+        std::cerr << "Usage: AI_Lab5 [--console | N pc pm G seed]\n";
         return 1;
     }
 
@@ -43,4 +44,20 @@ int main(int argc, char** argv)
 
     WriteGeneticLog(std::cout, result);
     return 0;
+}
+
+int main(int argc, char** argv)
+{
+    if (argc > 1)
+    {
+        if (std::strcmp(argv[1], "--console") == 0)
+            return RunConsole(argc - 1, argv + 1);
+        return RunConsole(argc, argv);
+    }
+
+    CLab5App app;
+    if (!app.Initialize())
+        return 1;
+
+    return app.Run();
 }
