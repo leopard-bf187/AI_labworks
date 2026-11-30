@@ -18,9 +18,9 @@ private:
         SLOT_COUNT
     };
 
-    static constexpr unsigned int ROW_COUNT = 20;
-    static constexpr unsigned int MAX_GUI_GENERATIONS = 300;
-    static constexpr unsigned int MAX_GUI_SEED = 9999;
+    static constexpr uint ROW_COUNT = 20;
+    static constexpr uint MAX_GUI_GENERATIONS = 300;
+    static constexpr uint MAX_GUI_SEED = 9999;
 
     struct SText
     {

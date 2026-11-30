@@ -86,7 +86,7 @@ bool CGUIRHIStrategy::CompileShader(ERHIShaderStage stage, const char* source, c
     desc.target.glsl = SRHIShaderTarget::GL_460;
 
     RefCounted<Common::IBuffer> result;
-    if (m_compiler->Compile(source, static_cast<uint>(std::strlen(source)), &desc, result.ReleaseAndGetAddressOf()) != RHI_ERR_OK)
+    if (m_compiler->Compile(source, Stdlib::StrLen(source), &desc, result.ReleaseAndGetAddressOf()) != RHI_ERR_OK)
         return false;
 
     if (m_device->CreateShader(stage, result.Get(), shader.ReleaseAndGetAddressOf(), entryPoint) != RHI_ERR_OK)

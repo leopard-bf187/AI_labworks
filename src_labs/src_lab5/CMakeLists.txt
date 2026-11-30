@@ -46,6 +46,9 @@ file(GLOB_RECURSE LAB5_HEADERS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/*.
 add_executable(AI_Lab5 ${LAB5_SOURCES} ${LAB5_HEADERS})
 SetCppMode(AI_Lab5)
 SetWarnings(AI_Lab5)
+if(MSVC)
+    target_compile_options(AI_Lab5 PRIVATE /utf-8)
+endif()
 SetEngineTargetLayout(AI_Lab5)
 
 target_include_directories(AI_Lab5 PRIVATE "${CMAKE_SOURCE_DIR}/public" "${CMAKE_CURRENT_SOURCE_DIR}")

@@ -49,7 +49,7 @@ bool CGUIRHIFrame::Initialize(IPlatformManager* manager, IPlatformWindow* window
 
     if (backend != RHI_BACKEND_OPENGL)
     {
-        std::fprintf(stderr, "AI_Lab5 RHI: only the implemented GL4 backend is currently supported\n");
+        std::fprintf(stderr, "AI_Lab5 RHI: поддерживается только реализованный бэкенд GL4\n");
         return false;
     }
 
@@ -94,7 +94,7 @@ bool CGUIRHIFrame::Initialize(IPlatformManager* manager, IPlatformWindow* window
     const ERRCODE swapResult = m_factory->CreateSwapChain(m_device.Get(), &swapDesc, m_swapChain.ReleaseAndGetAddressOf());
     if (swapResult != RHI_ERR_OK)
     {
-        std::fprintf(stderr, "CreateSwapChain failed: %d\n", static_cast<int>(swapResult));
+        std::fprintf(stderr, "Ошибка CreateSwapChain: %d\n", static_cast<int>(swapResult));
 
         RefCounted<Common::IError> error;
         if (m_factory->GetLastError(error.ReleaseAndGetAddressOf()) == RHI_ERR_OK && error.Get())

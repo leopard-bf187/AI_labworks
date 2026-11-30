@@ -1,6 +1,5 @@
 #include "Lab5App.h"
 
-#include <chrono>
 #include <cstdio>
 
 #if defined(KRYSTALLIC_OS_WINNT)
@@ -54,7 +53,7 @@ bool CLab5App::InitializePlatform()
     desc.style.maximizeButton = 0;
     desc.backgroundColor.mask = 0x200040;
 
-    if (m_platform->CreateNativeWindow("AI Lab 5 - Genetic Algorithm", &desc, &m_windowCallback, nullptr, m_window.ReleaseAndGetAddressOf()) != PLATFORM_ERR_OK)
+    if (m_platform->CreateNativeWindow("ЛР №5 — Генетический алгоритм", &desc, &m_windowCallback, nullptr, m_window.ReleaseAndGetAddressOf()) != PLATFORM_ERR_OK)
         return false;
 
     SNativeHandle windowHandle{};
@@ -64,7 +63,7 @@ bool CLab5App::InitializePlatform()
     m_nativeWindow = windowHandle.ptr;
     return true;
 #else
-    std::fprintf(stderr, "AI_Lab5: this prebuilt renderer currently requires Windows.\n");
+    std::fprintf(stderr, "AI_Lab5: данный графический модуль требует Windows.\n");
     return false;
 #endif
 }
@@ -101,7 +100,7 @@ bool CLab5App::Initialize()
 {
     if (!InitializePlatform() || !InitializeRenderer() || !InitializeInput())
     {
-        std::fprintf(stderr, "AI_Lab5: application initialization failed.\n");
+        std::fprintf(stderr, "AI_Lab5: ошибка инициализации приложения.\n");
         Shutdown();
         return false;
     }
@@ -222,14 +221,22 @@ int CLab5App::Run()
     if (!m_platform.Get())
         return 1;
 
-    auto previous = std::chrono::steady_clock::now();
+    RefCounted<IPlatformTimeManager> timeManager;
+    if (m_platform->QueryTimeManager(timeManager.ReleaseAndGetAddressOf()) != PLATFORM_ERR_OK || !timeManager.Get())
+        return 1;
+
+    const Tick frequency = timeManager->GetPerformanceFrequency();
+    if (frequency == 0)
+        return 1;
+
+    Tick previous = timeManager->GetPerformanceCounter();
     int exitCode = 0;
 
     while (m_platform->PollEvents())
     {
         if (!ResizeIfRequested())
         {
-            std::fprintf(stderr, "AI_Lab5: swap-chain resize failed.\n");
+            std::fprintf(stderr, "AI_Lab5: ошибка изменения размера SwapChain.\n");
             exitCode = 1;
             break;
         }
@@ -237,8 +244,8 @@ int CLab5App::Run()
         if (m_width == 0 || m_height == 0)
             continue;
 
-        const auto now = std::chrono::steady_clock::now();
-        float deltaTime = std::chrono::duration<float>(now - previous).count();
+        const Tick now = timeManager->GetPerformanceCounter();
+        float deltaTime = static_cast<float>(static_cast<double>(now - previous) / static_cast<double>(frequency));
         previous = now;
         if (deltaTime > 0.1f)
             deltaTime = 0.1f;
@@ -246,12 +253,13 @@ int CLab5App::Run()
         Update(deltaTime);
         if (!Render())
         {
-            std::fprintf(stderr, "AI_Lab5: frame presentation failed.\n");
+            std::fprintf(stderr, "AI_Lab5: ошибка вывода кадра.\n");
             exitCode = 1;
             break;
         }
     }
 
+    timeManager.Reset();
     Shutdown();
     return exitCode;
 }

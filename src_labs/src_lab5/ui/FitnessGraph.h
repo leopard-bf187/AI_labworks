@@ -6,7 +6,7 @@
 struct SFitnessGraphView
 {
     const SExperimentResult* result = nullptr;
-    unsigned int selectedGeneration = 0;
+    uint selectedGeneration = 0;
     krystallic::GUI::GUI_TEXT_REF yLabels[5]{};
     krystallic::GUI::GUI_TEXT_REF zeroLabel{};
     krystallic::GUI::GUI_TEXT_REF endLabel{};

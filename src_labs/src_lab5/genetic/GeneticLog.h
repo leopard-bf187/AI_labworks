@@ -2,6 +2,6 @@
 
 #include "GeneticTypes.h"
 
-#include <iosfwd>
+#include <cstdio>
 
-void WriteGeneticLog(std::ostream& stream, const SExperimentResult& result);
+void WriteGeneticLog(FILE* stream, const SExperimentResult& result);

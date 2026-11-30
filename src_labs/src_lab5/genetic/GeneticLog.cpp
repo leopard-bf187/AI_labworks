@@ -1,91 +1,76 @@
 #include "GeneticLog.h"
 
-#include <bitset>
-#include <iomanip>
-#include <ostream>
+using namespace krystallic;
 
-namespace
-{
-    std::bitset<kChromosomeLength> Bits(TChromosome chromosome)
-    {
-        return std::bitset<kChromosomeLength>(chromosome);
-    }
-}
-
-void WriteGeneticLog(std::ostream& stream, const SExperimentResult& result)
+void WriteGeneticLog(FILE* stream, const SExperimentResult& result)
 {
     if (result.status != EGeneticStatus::Success)
     {
-        stream << "Experiment failed, status: " << static_cast<unsigned int>(result.status) << '\n';
+        std::fprintf(stream, "Ошибка эксперимента, статус: %u\n", static_cast<uint>(result.status));
         return;
     }
 
     const SGeneticAlgorithmParams& params = result.params;
-    stream << std::fixed << std::setprecision(6);
-    stream << "N=" << params.populationSize << " L=" << kChromosomeLength << " pc=" << params.crossoverProbability
-        << " pm=" << params.mutationProbability << " G=" << params.generationCount << " seed=" << params.seed << '\n';
-    stream << "Selection: tournament of two; crossover: one point; mutation: independent bit flips; no elitism.\n";
+    std::fprintf(stream, "N=%u L=%u pc=%.6f pm=%.6f G=%u seed=%u\n", params.populationSize, g_chromosomeLength, params.crossoverProbability, params.mutationProbability, params.generationCount, params.seed);
+    std::fprintf(stream, "Селекция: турнир из двух особей; кроссовер: одноточечный; мутация: независимая побитовая; без элитизма.\n");
 
     for (const SGeneration& generation : result.generations)
     {
-        stream << "\nGeneration " << generation.index << '\n';
+        std::fprintf(stream, "\nПоколение %u\n", generation.index);
 
         if (generation.index == 0)
-            stream << "Random initial population.\n";
+            std::fprintf(stream, "Случайная начальная популяция.\n");
         else
         {
             const SGeneration& previous = result.generations[generation.index - 1];
-            stream << "Reproduction from generation " << previous.index << ":\n";
+            std::fprintf(stream, "Размножение особей поколения %u:\n", previous.index);
             for (const SReproduction& record : generation.reproduction)
             {
-                for (unsigned int p = 0; p < 2; ++p)
+                for (uint p = 0; p < 2; ++p)
                 {
                     const SParentSelection& parent = record.parents[p];
                     const SGeneticIndividual& individual = previous.population[parent.selectedIndex];
-                    stream << "  Parent " << p + 1 << ": tournament #" << parent.firstCandidate + 1
-                        << " vs #" << parent.secondCandidate + 1 << ", selected #" << parent.selectedIndex + 1
-                        << " (" << Bits(individual.chromosome) << ", fitness=" << individual.fitness << ")\n";
+                    const Stdlib::String bits = ChromosomeToString(individual.chromosome);
+                    std::fprintf(stream, "  Родитель %u: турнир #%u против #%u, выбран #%u (%s, fitness=%.6f)\n", p + 1, parent.firstCandidate + 1, parent.secondCandidate + 1, parent.selectedIndex + 1, bits.CStr(), individual.fitness);
                 }
 
                 if (record.crossoverPoint)
-                    stream << "  Crossover: yes, point=" << record.crossoverPoint << " (from MSB)\n";
+                    std::fprintf(stream, "  Кроссовер: да, точка=%u (от старшего бита)\n", record.crossoverPoint);
                 else
-                    stream << "  Crossover: no\n";
+                    std::fprintf(stream, "  Кроссовер: нет\n");
 
-                for (unsigned int i = 0; i < record.childCount; ++i)
+                for (uint i = 0; i < record.childCount; ++i)
                 {
                     const SOffspring& child = record.children[i];
-                    const unsigned int childIndex = record.firstChildIndex + i + 1;
-                    stream << "  Child #" << childIndex << ": " << Bits(child.beforeMutation) << " -> " << Bits(child.chromosome) << '\n';
+                    const uint childIndex = record.firstChildIndex + i + 1;
+                    const Stdlib::String before = ChromosomeToString(child.beforeMutation);
+                    const Stdlib::String after = ChromosomeToString(child.chromosome);
+                    std::fprintf(stream, "  Потомок #%u: %s -> %s\n", childIndex, before.CStr(), after.CStr());
                     if (!child.mutationMask)
-                        stream << "    Mutation: none\n";
-                    for (unsigned int bit = 0; bit < kChromosomeLength; ++bit)
+                        std::fprintf(stream, "    Мутация: нет\n");
+                    for (uint bit = 0; bit < g_chromosomeLength; ++bit)
                     {
-                        const unsigned int shift = kChromosomeLength - 1 - bit;
-                        const unsigned int mask = 1u << shift;
+                        const uint mask = 1u << (g_chromosomeLength - 1 - bit);
                         if (child.mutationMask & mask)
-                            stream << "    Mutation: individual #" << childIndex << ", bit " << bit + 1 << " changed "
-                                << ((child.beforeMutation & mask) ? 1 : 0) << " -> " << ((child.chromosome & mask) ? 1 : 0) << '\n';
+                            std::fprintf(stream, "    Мутация: особь #%u, бит %u изменён %d -> %d\n", childIndex, bit + 1, (child.beforeMutation & mask) ? 1 : 0, (child.chromosome & mask) ? 1 : 0);
                     }
                 }
             }
         }
 
-        stream << "Population:\n";
-        for (unsigned int i = 0; i < generation.population.size(); ++i)
+        std::fprintf(stream, "Популяция:\n");
+        for (uint i = 0; i < generation.population.Size(); ++i)
         {
             const SGeneticIndividual& individual = generation.population[i];
-            stream << "  #" << i + 1 << " | " << Bits(individual.chromosome) << " | b=" << static_cast<unsigned int>(individual.chromosome)
-                << " | x=" << individual.x << " | fitness=" << individual.fitness << '\n';
+            const Stdlib::String bits = ChromosomeToString(individual.chromosome);
+            std::fprintf(stream, "  #%u | %s | b=%u | x=%.6f | fitness=%.6f\n", i + 1, bits.CStr(), static_cast<uint>(individual.chromosome), individual.x, individual.fitness);
         }
 
         const SGenerationStats& stats = generation.stats;
-        stream << "Statistics: min=" << stats.minFitness << " avg=" << stats.avgFitness << " max=" << stats.maxFitness
-            << " best-so-far=" << stats.bestSoFarFitness << " unique=" << stats.uniqueCount << '\n';
+        std::fprintf(stream, "Статистика: минимум=%.6f среднее=%.6f максимум=%.6f лучший_за_все_поколения=%.6f уникальных=%u\n", stats.minFitness, stats.avgFitness, stats.maxFitness, stats.bestSoFarFitness, stats.uniqueCount);
     }
 
     const SGeneticIndividual& best = result.bestIndividual;
-    stream << "\nBest individual: " << Bits(best.chromosome) << " | b=" << static_cast<unsigned int>(best.chromosome)
-        << " | x=" << best.x << " | fitness=" << best.fitness << " | generation=" << result.bestGeneration
-        << " | individual #" << result.bestIndex + 1 << '\n';
+    const Stdlib::String bits = ChromosomeToString(best.chromosome);
+    std::fprintf(stream, "\nЛучшая особь: %s | b=%u | x=%.6f | fitness=%.6f | поколение=%u | особь #%u\n", bits.CStr(), static_cast<uint>(best.chromosome), best.x, best.fitness, result.bestGeneration, result.bestIndex + 1);
 }
