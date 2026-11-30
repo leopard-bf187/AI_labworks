@@ -1,12 +1,18 @@
 #pragma once
 
 #include "gui.h"
-#include "genetic/GeneticTypes.h"
+#include "genetic/ExperimentManager.h"
 
 struct SFitnessGraphView
 {
     const SExperimentResult* result = nullptr;
     uint selectedGeneration = 0;
+    const CExperimentManager* experiments = nullptr;
+    bool comparison = false;
+    uint comparisonFirst = 0;
+    uint comparisonCount = 0;
+    uint comparisonGenerations = 0;
+    krystallic::GUI::GUI_TEXT_REF comparisonLegend[4]{};
     krystallic::GUI::GUI_TEXT_REF yLabels[5]{};
     krystallic::GUI::GUI_TEXT_REF zeroLabel{};
     krystallic::GUI::GUI_TEXT_REF endLabel{};

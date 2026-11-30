@@ -42,6 +42,7 @@ private:
     SText m_stats;
     SText m_rows[ROW_COUNT];
     SText m_graphEnd;
+    SText m_comparisonLegend[4];
     krystallic::RefCounted<krystallic::GUI::IGUIControlProxy> m_populationPanel;
     krystallic::RefCounted<krystallic::GUI::IGUIControlProxy> m_reproductionPanel;
     krystallic::RefCounted<krystallic::GUI::IGUIControlProxy> m_experimentPanel;
@@ -90,6 +91,8 @@ private:
     void SelectExperiment(uint index);
     void MoveExperiment(int delta);
     void UpdateExperimentHistory();
+    void UpdateGraphMode();
+    void ExportExperiments();
     void SetResult(const SExperimentResult* result);
 
     static ERRCODE OnSliderChanged(int controlIndex, float oldValue, float newValue, void* userData);
@@ -103,6 +106,9 @@ private:
     static ERRCODE OnExperimentsPressed();
     static ERRCODE OnPreviousExperimentPressed();
     static ERRCODE OnNextExperimentPressed();
+    static ERRCODE OnSingleGraphPressed();
+    static ERRCODE OnCompareGraphPressed();
+    static ERRCODE OnExportPressed();
 
 public:
     bool Initialize(krystallic::GUI::IGUIRenderStrategy* renderer, float width, float height, const CExperimentManager* experiments);
