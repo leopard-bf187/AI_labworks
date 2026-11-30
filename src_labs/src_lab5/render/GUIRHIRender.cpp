@@ -278,7 +278,7 @@ ERRCODE CGUIRHIStrategy::OnRenderCreate()
         return GUI_ERR_INVALID_RENDER_STRATEGY;
 
     SRHISamplerDesc sampler{};
-    sampler.Filter = RHI_FILTER_MIN_MAG_MIP_POINT;
+    sampler.Filter = RHI_FILTER_MIN_MAG_MIP_LINEAR;
     sampler.AddressU = sampler.AddressV = sampler.AddressW = RHI_TEXTURE_ADDRESS_CLAMP;
     sampler.MaxAnisotropy = 1;
     sampler.MaxLOD = 1.0f;
@@ -376,8 +376,9 @@ ERRCODE CGUIRHIStrategy::OnRenderBegin(InLayoutHandle inputLayout, VBuffHandle v
     m_context->SetShaderProgram(m_program.Get());
     m_context->VS_SetConstantBuffers(0, 1, m_projectionView.GetAddressOf());
 
-    IRHISampler* sampler = m_pointSampler.Get();
-    m_context->PS_SetSamplers(0, 1, &sampler);
+    IRHISampler* sampler[2] = {m_pointSampler.Get(), m_pointSampler.Get()};
+
+    m_context->PS_SetSamplers(0, 2, sampler);
 
     IRHIShaderResourceView* textures[8]{};
     for (uint i = 0; i < 8; ++i)
