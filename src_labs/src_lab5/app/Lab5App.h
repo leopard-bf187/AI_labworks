@@ -2,6 +2,7 @@
 
 #include "pch.h"
 #include "platform.h"
+#include "../../common/GUIPlatformInput.h"
 #include "render/GUIRHI.h"
 #include "ui/Lab5UI.h"
 #include "genetic/GeneticAlgorithm.h"
@@ -20,10 +21,7 @@ private:
 
     krystallic::RefCounted<krystallic::Platform::IPlatformManager> m_platform;
     krystallic::RefCounted<krystallic::Platform::IPlatformWindow> m_window;
-    krystallic::RefCounted<krystallic::Platform::IPlatformInputManager> m_inputManager;
-    krystallic::RefCounted<krystallic::Platform::IKeyboard> m_keyboard;
-    krystallic::RefCounted<krystallic::Platform::IMouse> m_mouse;
-    krystallic::RefCounted<krystallic::GUI::IGUIInputContext> m_guiInput;
+    CGUIPlatformInput m_input;
 
     CWindowCallback m_windowCallback;
     CGUIRHIFrame m_frame;
@@ -35,13 +33,11 @@ private:
     void* m_nativeWindow = nullptr;
     uint32 m_width = 1060;
     uint32 m_height = 720;
-    bool m_inputInitialized = false;
 
     bool InitializePlatform();
     bool InitializeRenderer();
     bool InitializeInput();
     bool ResizeIfRequested();
-    void CopyPlatformInput();
     void Update(float deltaTime);
     bool Render();
 

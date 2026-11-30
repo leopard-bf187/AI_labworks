@@ -80,21 +80,7 @@ bool CLab4App::InitializeRenderer()
 
 bool CLab4App::InitializeInput()
 {
-    if (m_platform->QueryInputManager(m_inputManager.ReleaseAndGetAddressOf()) != PLATFORM_ERR_OK || !m_inputManager.Get())
-        return false;
-
-    if (m_inputManager->Initialize() != PLATFORM_ERR_OK)
-        return false;
-
-    m_inputInitialized = true;
-    if (m_inputManager->GetAvailableMouseCount() != 0)
-        m_inputManager->CreateMouse(0, m_mouse.ReleaseAndGetAddressOf());
-
-    if (m_inputManager->GetAvailableKeyboardCount() != 0)
-        m_inputManager->CreateKeyboard(0, m_keyboard.ReleaseAndGetAddressOf());
-
-    m_ui.GetContext()->GetInputContext(m_guiInput.ReleaseAndGetAddressOf());
-    return m_guiInput.Get() != nullptr;
+    return m_input.Initialize(m_platform.Get(), m_ui.GetContext());
 }
 
 bool CLab4App::Initialize()
@@ -140,82 +126,15 @@ bool CLab4App::ResizeIfRequested()
     return true;
 }
 
-void CLab4App::CopyPlatformInput()
-{
-    if (!m_guiInput.Get())
-        return;
-
-    GUI_INPUT_STATE& state = m_guiInput->m_state;
-    const SIMDMath::CVector2 previousPos = state.m_mousePos;
-    state.m_mouseDelta = SIMDMath::CVector2(0.0f, 0.0f);
-    state.m_wheel = 0.0f;
-
-    if (m_mouse.Get())
-    {
-        SMouseState mouseState{};
-        if (m_mouse->GetRawState(&mouseState) == PLATFORM_ERR_OK)
-        {
-            state.m_wheel = float(mouseState.wheelDelta);
-            for (uint i = 0; i < 5; ++i)
-                state.m_mouseButton[i] = (mouseState.buttons & (1u << i)) ? 1 : 0;
-        }
-    }
-
-#if defined(KRYSTALLIC_OS_WINNT)
-    POINT cursor{};
-    const HWND hwnd = static_cast<HWND>(m_nativeWindow);
-    if (hwnd && GetCursorPos(&cursor) && ScreenToClient(hwnd, &cursor))
-    {
-        state.m_mousePos = SIMDMath::CVector2(float(cursor.x), float(cursor.y));
-        state.m_mouseDelta = state.m_mousePos - previousPos;
-    }
-
-    if (GetForegroundWindow() != hwnd)
-    {
-        for (uint i = 0; i < 5; ++i)
-            state.m_mouseButton[i] = 0;
-    }
-#endif
-
-    if (m_keyboard.Get())
-    {
-        SKeyboardState keyboardState{};
-        if (m_keyboard->GetRawState(&keyboardState) == PLATFORM_ERR_OK)
-        {
-            for (uint i = 0; i < INPUT_KEY_STATE_CAPACITY; ++i)
-                state.m_keys[i] = keyboardState.IsKeyDown(i) ? 1 : 0;
-
-            state.m_shift = keyboardState.IsKeyDown(KEYCODE_LSHIFT) || keyboardState.IsKeyDown(KEYCODE_RSHIFT);
-            state.m_ctrl = keyboardState.IsKeyDown(KEYCODE_LCTRL) || keyboardState.IsKeyDown(KEYCODE_RCTRL);
-            state.m_alt = keyboardState.IsKeyDown(KEYCODE_LALT) || keyboardState.IsKeyDown(KEYCODE_RALT);
-            state.m_super = keyboardState.IsKeyDown(KEYCODE_LGUI) || keyboardState.IsKeyDown(KEYCODE_RGUI);
-        }
-    }
-
-    m_guiInput->CommitState();
-}
-
 void CLab4App::Update(float deltaTime)
 {
-    m_inputManager->Update();
-    CopyPlatformInput();
+    m_input.Update(m_nativeWindow);
 
-    if (m_keyboard.Get() && m_keyboard->IsKeyPressed(KEYCODE_ESCAPE))
+    if (m_input.IsKeyPressed(KEYCODE_ESCAPE))
         m_platform->RequestQuit(0);
 
-    // Use a key-down transition instead of relying on the per-device Raw Input
-    // pressed event. On Windows, use the focused window's key state as a
-    // fallback when keyboard device enumeration or Raw Input misses F1.
-    bool f1Down = m_keyboard.Get() && m_keyboard->IsKeyDown(KEYCODE_F1);
-#if defined(KRYSTALLIC_OS_WINNT)
-    if (m_nativeWindow && GetForegroundWindow() == static_cast<HWND>(m_nativeWindow))
-        f1Down = f1Down || ((GetAsyncKeyState(VK_F1) & 0x8000) != 0);
-    else
-        f1Down = false;
-#endif
-    if (f1Down && !m_f1WasDown)
+    if (m_input.IsKeyPressed(KEYCODE_F1))
         m_ui.ToggleDiagnostics();
-    m_f1WasDown = f1Down;
 
     m_ui.Update(deltaTime);
 
@@ -277,15 +196,7 @@ int CLab4App::Run()
 
 void CLab4App::Shutdown()
 {
-    m_f1WasDown = false;
-    m_guiInput.Reset();
-    m_mouse.Reset();
-    m_keyboard.Reset();
-
-    if (m_inputManager.Get() && m_inputInitialized)
-        m_inputManager->Shutdown();
-    m_inputInitialized = false;
-    m_inputManager.Reset();
+    m_input.Shutdown();
 
     m_ui.Shutdown();
     m_renderer.OnRenderDestroy();
