@@ -247,7 +247,7 @@ bool CLab5UI::CreateControls()
 
 bool CLab5UI::CreateGenerationPanels(int parentIndex)
 {
-    if (!CreateButton("showPopulation", "Популяция", parentIndex, CVector2(12.0f, 29.0f), CVector2(140.0f, 24.0f), OnPopulationPressed) ||
+    if (!CreateButton("showIndividuals", "Особи", parentIndex, CVector2(12.0f, 29.0f), CVector2(140.0f, 24.0f), OnPopulationPressed) ||
         !CreateButton("showReproduction", "Размножение", parentIndex, CVector2(160.0f, 29.0f), CVector2(150.0f, 24.0f), OnReproductionPressed))
         return false;
 
