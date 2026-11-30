@@ -1,4 +1,5 @@
 #include "Lab5UI.h"
+#include "genetic/ExperimentExport.h"
 
 #include <cmath>
 #include <cstdio>
@@ -178,6 +179,10 @@ bool CLab5UI::CreateGraph(int parentIndex)
         std::snprintf(id, sizeof(id), "fitnessLegend%u", i);
         if (!AddText(id, legend[i], m_graphView.legend[i]))
             return false;
+        std::snprintf(id, sizeof(id), "comparisonLegend%u", i);
+        if (!AddDynamicText(id, " ", m_comparisonLegend[i]))
+            return false;
+        m_graphView.comparisonLegend[i] = m_comparisonLegend[i].ref;
     }
     if (!AddText("fitnessZero", "0", m_graphView.zeroLabel) || !AddDynamicText("fitnessEnd", "30", m_graphEnd))
         return false;
@@ -230,7 +235,10 @@ bool CLab5UI::CreateControls()
             return false;
     }
 
-    if (!CreateButton("runButton", "Запустить эксперимент", input, CVector2(12.0f, 258.0f), CVector2(282.0f, 28.0f), OnRunPressed) ||
+    if (!CreateButton("runButton", "Запустить эксперимент", input, CVector2(12.0f, 251.0f), CVector2(282.0f, 26.0f), OnRunPressed) ||
+        !CreateButton("singleGraph", "Один", input, CVector2(12.0f, 281.0f), CVector2(78.0f, 23.0f), OnSingleGraphPressed) ||
+        !CreateButton("compareGraph", "Сравнить", input, CVector2(96.0f, 281.0f), CVector2(100.0f, 23.0f), OnCompareGraphPressed) ||
+        !CreateButton("exportResults", "Экспорт", input, CVector2(202.0f, 281.0f), CVector2(92.0f, 23.0f), OnExportPressed) ||
         !CreateDynamicLabel("bestResult", "Нет результата", fitness, CVector2(14.0f, 6.0f), CVector2(640.0f, 26.0f), m_best) ||
         !CreateDynamicLabel("runStatus", "Готово", fitness, CVector2(14.0f, 35.0f), CVector2(640.0f, 24.0f), m_status) ||
         !CreateGraph(fitness))
@@ -532,6 +540,100 @@ void CLab5UI::UpdateExperimentHistory()
     }
 }
 
+ERRCODE CLab5UI::OnSingleGraphPressed()
+{
+    if (!g_activeUI)
+        return GUI_ERR_INVALID_ARG;
+    g_activeUI->m_graphView.comparison = false;
+    g_activeUI->UpdateGraphMode();
+    return GUI_ERR_OK;
+}
+
+ERRCODE CLab5UI::OnCompareGraphPressed()
+{
+    if (!g_activeUI)
+        return GUI_ERR_INVALID_ARG;
+    g_activeUI->m_graphView.comparison = true;
+    g_activeUI->UpdateGraphMode();
+    return GUI_ERR_OK;
+}
+
+ERRCODE CLab5UI::OnExportPressed()
+{
+    if (!g_activeUI)
+        return GUI_ERR_INVALID_ARG;
+    g_activeUI->ExportExperiments();
+    return GUI_ERR_OK;
+}
+
+void CLab5UI::UpdateGraphMode()
+{
+    char text[256];
+    if (!m_graphView.comparison)
+    {
+        const SExperimentResult* result = m_graphView.result;
+        std::snprintf(text, sizeof(text), "%u", result ? result->params.generationCount : 0u);
+        SetText(m_graphEnd, text);
+        if (result)
+        {
+            const SGeneticIndividual& best = result->bestIndividual;
+            const Stdlib::String bits = ChromosomeToString(best.chromosome);
+            std::snprintf(text, sizeof(text), "Лучший: %s   x = %.6f   f(x) = %.6f   Пок. %u", bits.CStr(), best.x, best.fitness, result->bestGeneration);
+            SetText(m_best, text);
+        }
+        else
+            SetText(m_best, "Нет результата");
+        return;
+    }
+
+    const uint count = m_experiments ? m_experiments->GetCount() : 0;
+    m_graphView.comparisonFirst = (m_selectedExperiment / 4) * 4;
+    const uint remaining = count > m_graphView.comparisonFirst ? count - m_graphView.comparisonFirst : 0;
+    m_graphView.comparisonCount = remaining < 4 ? remaining : 4;
+    m_graphView.comparisonGenerations = 0;
+
+    for (uint i = 0; i < m_graphView.comparisonCount; ++i)
+    {
+        const uint index = m_graphView.comparisonFirst + i;
+        const SExperimentResult* result = m_experiments->GetResult(index);
+        if (result->params.generationCount > m_graphView.comparisonGenerations)
+            m_graphView.comparisonGenerations = result->params.generationCount;
+        std::snprintf(text, sizeof(text), "#%u N=%u", index + 1, result->params.populationSize);
+        SetText(m_comparisonLegend[i], text);
+    }
+
+    std::snprintf(text, sizeof(text), "%u", m_graphView.comparisonGenerations);
+    SetText(m_graphEnd, text);
+
+    if (m_graphView.comparisonCount)
+    {
+        std::snprintf(text, sizeof(text), "Сравнение: максимум fitness | эксперименты %u-%u", m_graphView.comparisonFirst + 1, m_graphView.comparisonFirst + m_graphView.comparisonCount);
+        SetText(m_best, text);
+    }
+    else
+        SetText(m_best, "Нет экспериментов для сравнения");
+}
+
+void CLab5UI::ExportExperiments()
+{
+    if (!m_experiments || m_experiments->GetCount() == 0)
+    {
+        SetText(m_status, "Нет результатов для экспорта.");
+        return;
+    }
+
+    Stdlib::String directory;
+    const bool success = ExportExperimentHistory(*m_experiments, directory);
+    char text[256];
+    if (success)
+        std::snprintf(text, sizeof(text), "Экспорт завершён: %s (%u экспериментов)", directory.CStr(), m_experiments->GetCount());
+    else if (!directory.Empty())
+        std::snprintf(text, sizeof(text), "Ошибка экспорта. Возможны неполные файлы: %s", directory.CStr());
+    else
+        std::snprintf(text, sizeof(text), "%s", "Ошибка экспорта: не удалось создать каталог.");
+    SetText(m_status, text);
+}
+
 void CLab5UI::DetachExperimentView()
 {
     m_graphView.result = nullptr;
@@ -714,6 +816,7 @@ void CLab5UI::SetResult(const SExperimentResult* result)
         SetText(m_status, "Ошибка эксперимента.");
         UpdatePopulation();
         UpdateReproduction();
+        UpdateGraphMode();
         return;
     }
 
@@ -730,6 +833,7 @@ void CLab5UI::SetResult(const SExperimentResult* result)
     SetText(m_graphEnd, text);
     UpdatePopulation();
     UpdateReproduction();
+    UpdateGraphMode();
 }
 
 bool CLab5UI::Initialize(IGUIRenderStrategy* renderer, float width, float height, const CExperimentManager* experiments)
@@ -743,6 +847,7 @@ bool CLab5UI::Initialize(IGUIRenderStrategy* renderer, float width, float height
 
     g_activeUI = this;
     m_experiments = experiments;
+    m_graphView.experiments = experiments;
     if (!LoadFonts() || m_context->CreateStringTable("lab5_strings", m_stringTable.ReleaseAndGetAddressOf()) != GUI_ERR_OK)
     {
         Shutdown();
@@ -818,6 +923,8 @@ void CLab5UI::Shutdown()
     m_generation.string.Reset();
     m_stats.string.Reset();
     m_graphEnd.string.Reset();
+    for (SText& label : m_comparisonLegend)
+        label.string.Reset();
     m_experimentSelection.string.Reset();
     for (SText& row : m_experimentRows)
         row.string.Reset();

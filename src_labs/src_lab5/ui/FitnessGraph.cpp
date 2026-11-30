@@ -154,7 +154,30 @@ ERRCODE CFitnessGraphSystem::OnDraw(IGUIRenderContext* rndContext, void* subtype
     DrawCaption(rndContext, view->zeroLabel, GUI_RECT(left, bottom + 3.0f, left + 60.0f, bottom + 19.0f), g_axisColor, GUI_STRING_DRAW_HORIZONTAL_ALIGN_LEFT);
     DrawCaption(rndContext, view->endLabel, GUI_RECT(right - 80.0f, bottom + 3.0f, right, bottom + 19.0f), g_axisColor, GUI_STRING_DRAW_HORIZONTAL_ALIGN_RIGHT);
 
-    if (view->result && view->result->status == EGeneticStatus::Success && view->result->generations.Size() > 1)
+    if (view->comparison)
+    {
+        if (view->experiments && view->comparisonGenerations)
+        {
+            const float step = (right - left) / static_cast<float>(view->comparisonGenerations);
+            for (uint series = 0; series < view->comparisonCount; ++series)
+            {
+                const SExperimentResult* result = view->experiments->GetResult(view->comparisonFirst + series);
+                if (!result)
+                    continue;
+                const auto& generations = result->generations;
+                for (uint i = 1; i < generations.Size(); ++i)
+                {
+                    const float x0 = left + step * static_cast<float>(i - 1);
+                    const float x1 = left + step * static_cast<float>(i);
+                    const float y0 = MapY(generations[i - 1].stats.maxFitness, top, bottom);
+                    const float y1 = MapY(generations[i].stats.maxFitness, top, bottom);
+                    // Different line widths make coincident curves easier to distinguish.
+                    DrawSegment(rndContext, x0, y0, x1, y1, 4.5f - 0.9f * series, g_seriesColors[series]);
+                }
+            }
+        }
+    }
+    else if (view->result && view->result->status == EGeneticStatus::Success && view->result->generations.Size() > 1)
     {
         const auto& generations = view->result->generations;
         const float step = (right - left) / static_cast<float>(generations.Size() - 1);
@@ -176,12 +199,13 @@ ERRCODE CFitnessGraphSystem::OnDraw(IGUIRenderContext* rndContext, void* subtype
         }
     }
 
-    for (uint i = 0; i < 4; ++i)
+    const uint legendCount = view->comparison ? view->comparisonCount : 4;
+    for (uint i = 0; i < legendCount; ++i)
     {
         const float x = left + i * (right - left) / 4.0f;
         const float y = world.m_bottom - 17.0f;
         rndContext->DrawSolidRect(GUI_RECT(x, y + 5.0f, x + 14.0f, y + 8.0f), g_seriesColors[i], flags, style);
-        DrawCaption(rndContext, view->legend[i], GUI_RECT(x + 18.0f, y - 2.0f, x + (right - left) / 4.0f, y + 17.0f), g_axisColor, GUI_STRING_DRAW_HORIZONTAL_ALIGN_LEFT);
+        DrawCaption(rndContext, view->comparison ? view->comparisonLegend[i] : view->legend[i], GUI_RECT(x + 18.0f, y - 2.0f, x + (right - left) / 4.0f, y + 17.0f), g_axisColor, GUI_STRING_DRAW_HORIZONTAL_ALIGN_LEFT);
     }
 
     return GUI_ERR_OK;
