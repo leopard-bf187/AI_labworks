@@ -248,13 +248,19 @@ bool CLab5UI::CreateControls()
 bool CLab5UI::CreateGenerationPanels(int parentIndex)
 {
     if (!CreateButton("showIndividuals", "Особи", parentIndex, CVector2(12.0f, 29.0f), CVector2(140.0f, 24.0f), OnPopulationPressed) ||
-        !CreateButton("showReproduction", "Размножение", parentIndex, CVector2(160.0f, 29.0f), CVector2(150.0f, 24.0f), OnReproductionPressed))
+        !CreateButton("showReproduction", "Размножение", parentIndex, CVector2(160.0f, 29.0f), CVector2(150.0f, 24.0f), OnReproductionPressed) ||
+        !CreateButton("showExperiments", "Эксперименты", parentIndex, CVector2(318.0f, 29.0f), CVector2(150.0f, 24.0f), OnExperimentsPressed) ||
+        !CreateButton("prevExperiment", "< Эксп.", parentIndex, CVector2(490.0f, 29.0f), CVector2(90.0f, 24.0f), OnPreviousExperimentPressed) ||
+        !CreateButton("nextExperiment", "Эксп. >", parentIndex, CVector2(588.0f, 29.0f), CVector2(90.0f, 24.0f), OnNextExperimentPressed) ||
+        !CreateDynamicLabel("experimentSelection", "Эксперимент -", parentIndex, CVector2(690.0f, 29.0f), CVector2(286.0f, 24.0f), m_experimentSelection))
         return false;
 
     int population = -1;
     int reproduction = -1;
+    int experiments = -1;
     if (!CreateFrame("populationPanel", parentIndex, CVector2(10.0f, 58.0f), CVector2(984.0f, 212.0f), &population) ||
-        !CreateFrame("reproductionPanel", parentIndex, CVector2(10.0f, 58.0f), CVector2(984.0f, 212.0f), &reproduction))
+        !CreateFrame("reproductionPanel", parentIndex, CVector2(10.0f, 58.0f), CVector2(984.0f, 212.0f), &reproduction) ||
+        !CreateFrame("experimentPanel", parentIndex, CVector2(10.0f, 58.0f), CVector2(984.0f, 212.0f), &experiments))
         return false;
 
     for (uint i = 0; i < 2; ++i)
@@ -294,11 +300,23 @@ bool CLab5UI::CreateGenerationPanels(int parentIndex)
             return false;
     }
 
-    if (m_context->GetControlProxy(population, m_populationPanel.ReleaseAndGetAddressOf()) != GUI_ERR_OK || !m_populationPanel.Get() ||
-        m_context->GetControlProxy(reproduction, m_reproductionPanel.ReleaseAndGetAddressOf()) != GUI_ERR_OK || !m_reproductionPanel.Get())
+    if (!CreateStaticLabel("historyHint", "Выберите эксперимент кнопками < Эксп. и Эксп. >. Звёздочка обозначает выбранный результат.", experiments, CVector2(8.0f, 3.0f), CVector2(960.0f, 22.0f)))
         return false;
 
-    ShowReproduction(false);
+    for (uint i = 0; i < EXPERIMENT_ROW_COUNT; ++i)
+    {
+        char id[64];
+        std::snprintf(id, sizeof(id), "experimentRow%u", i);
+        if (!CreateDynamicLabel(id, " ", experiments, CVector2(8.0f, 28.0f + i * 22.0f), CVector2(960.0f, 22.0f), m_experimentRows[i]))
+            return false;
+    }
+
+    if (m_context->GetControlProxy(population, m_populationPanel.ReleaseAndGetAddressOf()) != GUI_ERR_OK || !m_populationPanel.Get() ||
+        m_context->GetControlProxy(reproduction, m_reproductionPanel.ReleaseAndGetAddressOf()) != GUI_ERR_OK || !m_reproductionPanel.Get() ||
+        m_context->GetControlProxy(experiments, m_experimentPanel.ReleaseAndGetAddressOf()) != GUI_ERR_OK || !m_experimentPanel.Get())
+        return false;
+
+    ShowPanel(EGenerationPanel::Population);
     return true;
 }
 
@@ -391,7 +409,7 @@ ERRCODE CLab5UI::OnPopulationPressed()
 {
     if (!g_activeUI)
         return GUI_ERR_INVALID_ARG;
-    g_activeUI->ShowReproduction(false);
+    g_activeUI->ShowPanel(EGenerationPanel::Population);
     return GUI_ERR_OK;
 }
 
@@ -399,7 +417,7 @@ ERRCODE CLab5UI::OnReproductionPressed()
 {
     if (!g_activeUI)
         return GUI_ERR_INVALID_ARG;
-    g_activeUI->ShowReproduction(true);
+    g_activeUI->ShowPanel(EGenerationPanel::Reproduction);
     return GUI_ERR_OK;
 }
 
@@ -419,17 +437,119 @@ ERRCODE CLab5UI::OnNextPairPressed()
     return GUI_ERR_OK;
 }
 
-void CLab5UI::ShowReproduction(bool visible)
+ERRCODE CLab5UI::OnExperimentsPressed()
 {
-    if (!m_populationPanel.Get() || !m_reproductionPanel.Get())
+    if (!g_activeUI)
+        return GUI_ERR_INVALID_ARG;
+    g_activeUI->ShowPanel(EGenerationPanel::Experiments);
+    return GUI_ERR_OK;
+}
+
+ERRCODE CLab5UI::OnPreviousExperimentPressed()
+{
+    if (!g_activeUI)
+        return GUI_ERR_INVALID_ARG;
+    g_activeUI->MoveExperiment(-1);
+    return GUI_ERR_OK;
+}
+
+ERRCODE CLab5UI::OnNextExperimentPressed()
+{
+    if (!g_activeUI)
+        return GUI_ERR_INVALID_ARG;
+    g_activeUI->MoveExperiment(1);
+    return GUI_ERR_OK;
+}
+
+void CLab5UI::ShowPanel(EGenerationPanel panel)
+{
+    IGUIControlProxy* panels[] = {m_populationPanel.Get(), m_reproductionPanel.Get(), m_experimentPanel.Get()};
+    for (uint i = 0; i < 3; ++i)
+    {
+        if (!panels[i])
+            continue;
+        const dword state = panels[i]->GetState();
+        panels[i]->SetState(i == static_cast<uint>(panel) ? state | GUI_STATE_VISIBLE : state & ~GUI_STATE_VISIBLE);
+    }
+
+    if (panel == EGenerationPanel::Reproduction)
+        UpdateReproduction();
+    else if (panel == EGenerationPanel::Experiments)
+        UpdateExperimentHistory();
+}
+
+void CLab5UI::MoveExperiment(int delta)
+{
+    if (!m_experiments)
+        return;
+    const int next = static_cast<int>(m_selectedExperiment) + delta;
+    if (next >= 0 && static_cast<uint>(next) < m_experiments->GetCount())
+        SelectExperiment(static_cast<uint>(next));
+}
+
+void CLab5UI::SelectExperiment(uint index)
+{
+    if (!m_experiments)
+        return;
+    const SExperimentResult* result = m_experiments->GetResult(index);
+    if (!result)
         return;
 
-    const dword populationState = m_populationPanel->GetState();
-    const dword reproductionState = m_reproductionPanel->GetState();
-    m_populationPanel->SetState(visible ? populationState & ~GUI_STATE_VISIBLE : populationState | GUI_STATE_VISIBLE);
-    m_reproductionPanel->SetState(visible ? reproductionState | GUI_STATE_VISIBLE : reproductionState & ~GUI_STATE_VISIBLE);
-    if (visible)
-        UpdateReproduction();
+    m_selectedExperiment = index;
+    SetResult(result);
+    UpdateExperimentHistory();
+}
+
+void CLab5UI::UpdateExperimentHistory()
+{
+    const uint count = m_experiments ? m_experiments->GetCount() : 0;
+    char text[256];
+
+    if (count)
+    {
+        std::snprintf(text, sizeof(text), "Эксперимент %u / %u", m_selectedExperiment + 1, count);
+        SetText(m_experimentSelection, text);
+    }
+    else
+        SetText(m_experimentSelection, "Эксперимент -");
+
+    const uint first = (m_selectedExperiment / EXPERIMENT_ROW_COUNT) * EXPERIMENT_ROW_COUNT;
+    for (uint i = 0; i < EXPERIMENT_ROW_COUNT; ++i)
+    {
+        const uint index = first + i;
+        const SExperimentResult* result = index < count ? m_experiments->GetResult(index) : nullptr;
+        if (!result)
+        {
+            SetText(m_experimentRows[i], " ");
+            continue;
+        }
+
+        const SGeneticAlgorithmParams& params = result->params;
+        const SGenerationStats& stats = result->generations.Back().stats;
+        const Stdlib::String bits = ChromosomeToString(result->bestIndividual.chromosome);
+        std::snprintf(text, sizeof(text), "%s #%u  N=%u pc=%.2f pm=%.2f G=%u seed=%u | %s f=%.6f пок.%u | итог: макс. %.4f сред. %.4f", index == m_selectedExperiment ? "*" : " ", index + 1, params.populationSize, params.crossoverProbability, params.mutationProbability, params.generationCount, params.seed, bits.CStr(), result->bestIndividual.fitness, result->bestGeneration, stats.maxFitness, stats.avgFitness);
+        SetText(m_experimentRows[i], text);
+    }
+}
+
+void CLab5UI::DetachExperimentView()
+{
+    m_graphView.result = nullptr;
+}
+
+void CLab5UI::OnExperimentCompleted(EGeneticStatus status)
+{
+    const uint count = m_experiments ? m_experiments->GetCount() : 0;
+    if (status == EGeneticStatus::Success && count)
+        SelectExperiment(count - 1);
+    else
+    {
+        if (count)
+            SelectExperiment(m_selectedExperiment);
+        else
+            SetResult(nullptr);
+        SetText(m_status, "Ошибка запуска. Предыдущие результаты сохранены.");
+    }
 }
 
 void CLab5UI::MovePair(int delta)
@@ -604,7 +724,7 @@ void CLab5UI::SetResult(const SExperimentResult* result)
     std::snprintf(text, sizeof(text), "Лучший: %s   x = %.6f   f(x) = %.6f   Пок. %u", bits.CStr(), best.x, best.fitness, result->bestGeneration);
     SetText(m_best, text);
     const SGeneticAlgorithmParams& p = result->params;
-    std::snprintf(text, sizeof(text), "N=%u   pc=%.2f   pm=%.2f   G=%u   seed=%u", p.populationSize, p.crossoverProbability, p.mutationProbability, p.generationCount, static_cast<uint>(p.seed));
+    std::snprintf(text, sizeof(text), "Результат: N=%u   pc=%.2f   pm=%.2f   G=%u   seed=%u", p.populationSize, p.crossoverProbability, p.mutationProbability, p.generationCount, static_cast<uint>(p.seed));
     SetText(m_status, text);
     std::snprintf(text, sizeof(text), "%u", p.generationCount);
     SetText(m_graphEnd, text);
@@ -612,9 +732,9 @@ void CLab5UI::SetResult(const SExperimentResult* result)
     UpdateReproduction();
 }
 
-bool CLab5UI::Initialize(IGUIRenderStrategy* renderer, float width, float height)
+bool CLab5UI::Initialize(IGUIRenderStrategy* renderer, float width, float height, const CExperimentManager* experiments)
 {
-    if (!renderer || g_activeUI)
+    if (!renderer || !experiments || g_activeUI)
         return false;
 
     const qword mask = GUI_REG_STD_CONTROL_SYS_FRAME | GUI_REG_STD_CONTROL_SYS_BUTTON | GUI_REG_STD_CONTROL_SYS_LABEL | GUI_REG_STD_CONTROL_SYS_SLIDER | GUI_REG_STD_CONTROL_SYS_GROUPBOX;
@@ -622,6 +742,7 @@ bool CLab5UI::Initialize(IGUIRenderStrategy* renderer, float width, float height
         return false;
 
     g_activeUI = this;
+    m_experiments = experiments;
     if (!LoadFonts() || m_context->CreateStringTable("lab5_strings", m_stringTable.ReleaseAndGetAddressOf()) != GUI_ERR_OK)
     {
         Shutdown();
@@ -683,6 +804,7 @@ void CLab5UI::Shutdown()
 
     m_populationPanel.Reset();
     m_reproductionPanel.Reset();
+    m_experimentPanel.Reset();
     m_context.Reset();
     for (int i = 0; i < SLOT_COUNT; ++i)
     {
@@ -696,6 +818,11 @@ void CLab5UI::Shutdown()
     m_generation.string.Reset();
     m_stats.string.Reset();
     m_graphEnd.string.Reset();
+    m_experimentSelection.string.Reset();
+    for (SText& row : m_experimentRows)
+        row.string.Reset();
+    m_experiments = nullptr;
+    m_selectedExperiment = 0;
     m_pairTitle.string.Reset();
     m_crossover.string.Reset();
     for (uint i = 0; i < 2; ++i)
